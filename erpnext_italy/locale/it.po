@@ -131,3 +131,30 @@ msgstr "Il fatturato {0} arriva a {1}, oltre 100.000: il regime forfettario cess
 
 msgid "Revenue invoiced in {0} reaches {1}, over the limit of {2}: the regime ends next year."
 msgstr "Il fatturato {0} arriva a {1}, oltre il limite di {2}: il regime cessa dall'anno prossimo."
+
+msgid "Apply Italian CEE Chart of Accounts"
+msgstr "Applica piano dei conti CEE italiano"
+
+msgid "The chart of accounts can only be replaced before the first transaction. Found: {0}"
+msgstr "Il piano dei conti si può sostituire solo prima della prima registrazione. Trovati: {0}"
+
+msgid "Replace the {0} accounts of {1} with the Italian CEE chart (artt. 2424-2425 c.c.)? Tax templates and account defaults of this company are rebuilt."
+msgstr "Sostituire i {0} conti di {1} con il piano dei conti CEE (artt. 2424-2425 c.c.)? I modelli di imposta e i conti predefiniti dell'azienda vengono ricreati."
+
+msgid "Creating accounts…"
+msgstr "Creazione dei conti…"
+
+msgid "{0} accounts created"
+msgstr "{0} conti creati"
+
+msgid "Unknown chart {0}"
+msgstr "Piano dei conti sconosciuto: {0}"
+
+msgid "{0} is a child company: apply the chart to its parent company."
+msgstr "{0} è un'azienda controllata: applica il piano dei conti all'azienda capogruppo."
+
+msgid "Company {0} already has accounting documents ({1}). The chart of accounts can only be replaced before the first transaction; cancel and delete them first."
+msgstr "L'azienda {0} ha già documenti contabili ({1}). Il piano dei conti si può sostituire solo prima della prima registrazione: annullali ed eliminali prima."
+
+msgid "Chart of Accounts"
+msgstr "Piano dei conti"

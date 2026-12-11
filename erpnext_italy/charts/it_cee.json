@@ -1,0 +1,304 @@
+{
+	"country_code": "it",
+	"name": "Italia - Piano dei conti CEE (artt. 2424-2425 c.c.)",
+	"description": "Schema di stato patrimoniale e conto economico del codice civile (D.Lgs. 139/2015), con conti adatti anche a ditte individuali e professionisti in regime forfettario.",
+	"company_defaults": {
+		"default_receivable_account": "12201",
+		"default_payable_account": "33004",
+		"default_income_account": "41101",
+		"default_expense_account": "51716",
+		"default_cash_account": "12403",
+		"default_bank_account": "12401",
+		"round_off_account": "511406",
+		"round_off_for_opening": "19002",
+		"write_off_account": "511407",
+		"exchange_gain_loss_account": "52003",
+		"unrealized_exchange_gain_loss_account": "52003",
+		"disposal_account": "41504",
+		"depreciation_expense_account": "511002",
+		"accumulated_depreciation_account": "11209",
+		"capital_work_in_progress_account": "11207",
+		"asset_received_but_not_billed": "33011",
+		"stock_received_but_not_billed": "33010",
+		"service_received_but_not_billed": "33012",
+		"default_provisional_account": "33012",
+		"default_inventory_account": "12101",
+		"stock_adjustment_account": "511101",
+		"default_discount_account": "41104",
+		"default_advance_received_account": "33003",
+		"default_advance_paid_account": "12103",
+		"default_expense_claim_payable_account": "33009",
+		"default_payroll_payable_account": "33008"
+	},
+	"forfettario_defaults": {
+		"forfettario_vat_account": "3300603",
+		"rivalsa_account": "41103",
+		"bollo_account": "41502"
+	},
+	"tree": {
+		"Attivo": {
+			"root_type": "Asset",
+			"account_number": "1",
+			"B) Immobilizzazioni": {
+				"account_number": "11",
+				"B.I) Immobilizzazioni immateriali": {
+					"account_number": "111",
+					"Costi di impianto e di ampliamento": {"account_number": "11101", "account_type": "Fixed Asset"},
+					"Costi di sviluppo": {"account_number": "11102", "account_type": "Fixed Asset"},
+					"Diritti di brevetto e di utilizzazione delle opere dell'ingegno": {"account_number": "11103", "account_type": "Fixed Asset"},
+					"Concessioni, licenze, marchi e diritti simili": {"account_number": "11104", "account_type": "Fixed Asset"},
+					"Avviamento": {"account_number": "11105", "account_type": "Fixed Asset"},
+					"Altre immobilizzazioni immateriali": {"account_number": "11107", "account_type": "Fixed Asset"},
+					"Fondo ammortamento immobilizzazioni immateriali": {"account_number": "11109", "account_type": "Accumulated Depreciation"}
+				},
+				"B.II) Immobilizzazioni materiali": {
+					"account_number": "112",
+					"Terreni e fabbricati": {"account_number": "11201", "account_type": "Fixed Asset"},
+					"Impianti e macchinari": {"account_number": "11202", "account_type": "Fixed Asset"},
+					"Attrezzature industriali e commerciali": {"account_number": "11203", "account_type": "Fixed Asset"},
+					"Macchine d'ufficio elettroniche e computer": {"account_number": "11204", "account_type": "Fixed Asset"},
+					"Mobili e arredi": {"account_number": "11205", "account_type": "Fixed Asset"},
+					"Autoveicoli e motoveicoli": {"account_number": "11206", "account_type": "Fixed Asset"},
+					"Immobilizzazioni in corso e acconti": {"account_number": "11207", "account_type": "Capital Work in Progress"},
+					"Fondo ammortamento immobilizzazioni materiali": {"account_number": "11209", "account_type": "Accumulated Depreciation"}
+				},
+				"B.III) Immobilizzazioni finanziarie": {
+					"account_number": "113",
+					"Partecipazioni": {"account_number": "11301"},
+					"Depositi cauzionali": {"account_number": "11302"},
+					"Titoli immobilizzati": {"account_number": "11303"}
+				}
+			},
+			"C) Attivo circolante": {
+				"account_number": "12",
+				"C.I) Rimanenze": {
+					"account_number": "121",
+					"Rimanenze di merci": {"account_number": "12101", "account_type": "Stock"},
+					"Lavori in corso su ordinazione": {"account_number": "12102"},
+					"Acconti a fornitori": {"account_number": "12103"}
+				},
+				"C.II) Crediti": {
+					"account_number": "122",
+					"Crediti verso clienti": {"account_number": "12201", "account_type": "Receivable"},
+					"Fatture da emettere": {"account_number": "12202"},
+					"Crediti tributari": {
+						"account_number": "12203",
+						"Erario c/acconti imposta sostitutiva": {"account_number": "1220301"},
+						"Erario c/ritenute subite": {"account_number": "1220302"},
+						"Altri crediti tributari": {"account_number": "1220303"}
+					},
+					"Crediti verso istituti previdenziali": {"account_number": "12204"},
+					"Crediti verso altri": {"account_number": "12205"},
+					"Note di credito da ricevere": {"account_number": "12206"}
+				},
+				"C.III) Attività finanziarie che non costituiscono immobilizzazioni": {
+					"account_number": "123",
+					"Titoli non immobilizzati": {"account_number": "12301"}
+				},
+				"C.IV) Disponibilità liquide": {
+					"account_number": "124",
+					"Banca c/c": {"account_number": "12401", "account_type": "Bank"},
+					"Conti di pagamento elettronici": {"account_number": "12402", "account_type": "Bank"},
+					"Cassa contanti": {"account_number": "12403", "account_type": "Cash"},
+					"Assegni": {"account_number": "12404"}
+				}
+			},
+			"D) Ratei e risconti attivi": {
+				"account_number": "13",
+				"Ratei attivi": {"account_number": "13001"},
+				"Risconti attivi": {"account_number": "13002"}
+			},
+			"Conti transitori": {
+				"account_number": "19",
+				"Apertura temporanea": {"account_number": "19001", "account_type": "Temporary"},
+				"Arrotondamenti di apertura": {"account_number": "19002", "account_type": "Round Off for Opening"}
+			}
+		},
+		"Patrimonio netto": {
+			"root_type": "Equity",
+			"account_number": "2",
+			"A) Patrimonio netto": {
+				"account_number": "21",
+				"Capitale netto del titolare": {"account_number": "21001", "account_type": "Equity"},
+				"Versamenti del titolare": {"account_number": "21002", "account_type": "Equity"},
+				"Prelevamenti del titolare": {"account_number": "21003", "account_type": "Equity"},
+				"Riserve": {"account_number": "21004", "account_type": "Equity"},
+				"Utili (perdite) portati a nuovo": {"account_number": "21008", "account_type": "Equity"},
+				"Utile (perdita) dell'esercizio": {"account_number": "21009", "account_type": "Equity"}
+			}
+		},
+		"Passivo": {
+			"root_type": "Liability",
+			"account_number": "3",
+			"B) Fondi per rischi e oneri": {
+				"account_number": "31",
+				"Fondo imposte": {"account_number": "31001"},
+				"Altri fondi per rischi e oneri": {"account_number": "31002"}
+			},
+			"C) Trattamento di fine rapporto di lavoro subordinato": {
+				"account_number": "32",
+				"Fondo TFR": {"account_number": "32001"}
+			},
+			"D) Debiti": {
+				"account_number": "33",
+				"Debiti verso banche": {"account_number": "33001"},
+				"Debiti verso altri finanziatori": {"account_number": "33002"},
+				"Acconti da clienti": {"account_number": "33003"},
+				"Debiti verso fornitori": {"account_number": "33004", "account_type": "Payable"},
+				"Fatture da ricevere": {"account_number": "33005"},
+				"Debiti tributari": {
+					"account_number": "33006",
+					"Erario c/imposta sostitutiva": {"account_number": "3300601"},
+					"Erario c/ritenute da versare": {"account_number": "3300602"},
+					"Erario c/IVA": {"account_number": "3300603", "account_type": "Tax"},
+					"Erario c/imposta di bollo": {"account_number": "3300604"}
+				},
+				"Debiti verso istituti di previdenza e di sicurezza sociale": {"account_number": "33007"},
+				"Debiti verso dipendenti per retribuzioni": {"account_number": "33008", "account_type": "Payable"},
+				"Debiti per rimborsi spese": {"account_number": "33009", "account_type": "Payable"},
+				"Merci ricevute da fatturare": {"account_number": "33010", "account_type": "Stock Received But Not Billed"},
+				"Beni strumentali ricevuti da fatturare": {"account_number": "33011", "account_type": "Asset Received But Not Billed"},
+				"Servizi ricevuti da fatturare": {"account_number": "33012", "account_type": "Service Received But Not Billed"},
+				"Altri debiti": {"account_number": "33013"}
+			},
+			"E) Ratei e risconti passivi": {
+				"account_number": "34",
+				"Ratei passivi": {"account_number": "34001"},
+				"Risconti passivi": {"account_number": "34002"}
+			}
+		},
+		"Ricavi": {
+			"root_type": "Income",
+			"account_number": "4",
+			"A) Valore della produzione": {
+				"account_number": "41",
+				"A.1) Ricavi delle vendite e delle prestazioni": {
+					"account_number": "411",
+					"Ricavi per prestazioni di servizi": {"account_number": "41101", "account_type": "Income Account"},
+					"Ricavi per vendite": {"account_number": "41102", "account_type": "Income Account"},
+					"Rivalsa INPS addebitata ai clienti": {"account_number": "41103", "account_type": "Income Account"},
+					"Sconti e abbuoni su vendite": {"account_number": "41104", "account_type": "Income Account"}
+				},
+				"A.2) Variazioni delle rimanenze di prodotti": {
+					"account_number": "412",
+					"Variazione rimanenze di prodotti": {"account_number": "41201"}
+				},
+				"A.3) Variazioni dei lavori in corso su ordinazione": {
+					"account_number": "413",
+					"Variazione lavori in corso su ordinazione": {"account_number": "41301"}
+				},
+				"A.4) Incrementi di immobilizzazioni per lavori interni": {
+					"account_number": "414",
+					"Costi capitalizzati per lavori interni": {"account_number": "41401"}
+				},
+				"A.5) Altri ricavi e proventi": {
+					"account_number": "415",
+					"Rimborsi spese addebitati ai clienti": {"account_number": "41501", "account_type": "Income Account"},
+					"Imposta di bollo addebitata ai clienti": {"account_number": "41502", "account_type": "Income Account"},
+					"Contributi in conto esercizio": {"account_number": "41503"},
+					"Plusvalenze da alienazione di beni": {"account_number": "41504"},
+					"Sopravvenienze attive": {"account_number": "41505"},
+					"Altri ricavi e proventi": {"account_number": "41506", "account_type": "Income Account"}
+				}
+			},
+			"C) Proventi finanziari": {
+				"account_number": "42",
+				"Interessi attivi bancari": {"account_number": "42001"},
+				"Altri proventi finanziari": {"account_number": "42002"}
+			}
+		},
+		"Costi": {
+			"root_type": "Expense",
+			"account_number": "5",
+			"B) Costi della produzione": {
+				"account_number": "51",
+				"B.6) Materie prime, sussidiarie, di consumo e merci": {
+					"account_number": "516",
+					"Acquisti di merci": {"account_number": "51601", "account_type": "Cost of Goods Sold"},
+					"Materiali di consumo": {"account_number": "51602", "account_type": "Expense Account"},
+					"Cancelleria e stampati": {"account_number": "51603", "account_type": "Expense Account"},
+					"Beni strumentali di modico valore": {"account_number": "51604", "account_type": "Expense Account"}
+				},
+				"B.7) Servizi": {
+					"account_number": "517",
+					"Consulenze e prestazioni professionali": {"account_number": "51701", "account_type": "Expense Account"},
+					"Servizi informatici, hosting e domini": {"account_number": "51702", "account_type": "Expense Account"},
+					"Abbonamenti a software e servizi cloud": {"account_number": "51703", "account_type": "Expense Account"},
+					"Telefonia e internet": {"account_number": "51704", "account_type": "Expense Account"},
+					"Energia elettrica e utenze": {"account_number": "51705", "account_type": "Expense Account"},
+					"Pubblicità e promozione": {"account_number": "51706", "account_type": "Expense Account"},
+					"Viaggi e trasferte": {"account_number": "51707", "account_type": "Expense Account"},
+					"Carburanti e spese auto": {"account_number": "51708", "account_type": "Expense Account"},
+					"Assicurazioni": {"account_number": "51709", "account_type": "Expense Account"},
+					"Formazione e aggiornamento professionale": {"account_number": "51710", "account_type": "Expense Account"},
+					"Spese e commissioni bancarie": {"account_number": "51711", "account_type": "Expense Account"},
+					"Commissioni su pagamenti elettronici": {"account_number": "51712", "account_type": "Expense Account"},
+					"Spese postali e di spedizione": {"account_number": "51713", "account_type": "Expense Account"},
+					"Manutenzioni e riparazioni": {"account_number": "51714", "account_type": "Expense Account"},
+					"Rimborsi spesa": {"account_number": "51715", "account_type": "Expense Account"},
+					"Altri costi per servizi": {"account_number": "51716", "account_type": "Expense Account"},
+					"Spese accessorie incluse nella valorizzazione": {"account_number": "51717", "account_type": "Expenses Included In Valuation"},
+					"Spese accessorie incluse nel valore dei cespiti": {"account_number": "51718", "account_type": "Expenses Included In Asset Valuation"}
+				},
+				"B.8) Godimento di beni di terzi": {
+					"account_number": "518",
+					"Affitti e locazioni passive": {"account_number": "51801", "account_type": "Expense Account"},
+					"Canoni di leasing": {"account_number": "51802", "account_type": "Expense Account"},
+					"Noleggi": {"account_number": "51803", "account_type": "Expense Account"},
+					"Canoni di licenza software": {"account_number": "51804", "account_type": "Expense Account"}
+				},
+				"B.9) Costi per il personale": {
+					"account_number": "519",
+					"Salari e stipendi": {"account_number": "51901", "account_type": "Expense Account"},
+					"Oneri sociali": {"account_number": "51902", "account_type": "Expense Account"},
+					"Trattamento di fine rapporto": {"account_number": "51903", "account_type": "Expense Account"},
+					"Contributi previdenziali del titolare": {"account_number": "51904", "account_type": "Expense Account"}
+				},
+				"B.10) Ammortamenti e svalutazioni": {
+					"account_number": "5110",
+					"Ammortamento immobilizzazioni immateriali": {"account_number": "511001", "account_type": "Depreciation"},
+					"Ammortamento immobilizzazioni materiali": {"account_number": "511002", "account_type": "Depreciation"},
+					"Svalutazione crediti": {"account_number": "511003"}
+				},
+				"B.11) Variazioni delle rimanenze di materie prime e merci": {
+					"account_number": "5111",
+					"Variazione rimanenze di merci": {"account_number": "511101", "account_type": "Stock Adjustment"}
+				},
+				"B.12) Accantonamenti per rischi": {
+					"account_number": "5112",
+					"Accantonamenti per rischi": {"account_number": "511201"}
+				},
+				"B.13) Altri accantonamenti": {
+					"account_number": "5113",
+					"Altri accantonamenti": {"account_number": "511301"}
+				},
+				"B.14) Oneri diversi di gestione": {
+					"account_number": "5114",
+					"Imposte di bollo": {"account_number": "511401", "account_type": "Expense Account"},
+					"Diritti camerali e tasse di concessione": {"account_number": "511402", "account_type": "Expense Account"},
+					"Altre imposte e tasse": {"account_number": "511403", "account_type": "Expense Account"},
+					"Minusvalenze da alienazione di beni": {"account_number": "511404"},
+					"Sopravvenienze passive": {"account_number": "511405"},
+					"Arrotondamenti": {"account_number": "511406", "account_type": "Round Off"},
+					"Perdite su crediti e abbuoni passivi": {"account_number": "511407"},
+					"Altri oneri diversi di gestione": {"account_number": "511408", "account_type": "Expense Account"}
+				}
+			},
+			"C) Oneri finanziari": {
+				"account_number": "52",
+				"Interessi passivi bancari": {"account_number": "52001"},
+				"Altri oneri finanziari": {"account_number": "52002"},
+				"Utili e perdite su cambi": {"account_number": "52003"}
+			},
+			"D) Rettifiche di valore di attività e passività finanziarie": {
+				"account_number": "53",
+				"Svalutazioni di attività finanziarie": {"account_number": "53001"}
+			},
+			"20) Imposte sul reddito dell'esercizio": {
+				"account_number": "54",
+				"Imposta sostitutiva regime forfettario": {"account_number": "54001"},
+				"Altre imposte sul reddito": {"account_number": "54002"}
+			}
+		}
+	}
+}
