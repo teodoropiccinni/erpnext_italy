@@ -247,7 +247,10 @@ def create_tax_template(company: str) -> str:
 
 
 def tax_rows(settings) -> list[dict]:
-	"""Rivalsa (when enabled) and the 0% VAT row carrying the Natura."""
+	"""Rivalsa (when enabled) and the 0% VAT row carrying the Natura.
+
+	The rivalsa is income: its row needs a cost center or the GL entry fails on submit.
+	"""
 	rows = []
 	if settings.get("rivalsa_enabled") and settings.get("rivalsa_account"):
 		rows.append(
@@ -256,6 +259,7 @@ def tax_rows(settings) -> list[dict]:
 				account_head=settings.rivalsa_account,
 				description=f"{RIVALSA_DESCRIPTION} {flt(settings.rivalsa_rate):g}%",
 				rate=flt(settings.rivalsa_rate),
+				cost_center=settings.get("cost_center"),
 			)
 		)
 	rows.append(
@@ -299,6 +303,8 @@ def ensure_tax_rows(doc, settings):
 			doc.append("taxes", row)
 
 	for row in doc.get("taxes") or []:
+		if row.account_head == settings.get("rivalsa_account") and not row.get("cost_center"):
+			row.cost_center = doc.get("cost_center") or settings.get("cost_center")
 		if row.account_head == settings.get("forfettario_vat_account") and row.charge_type != "Actual":
 			if flt(row.rate):
 				frappe.throw(
@@ -333,6 +339,7 @@ def apply_bollo(doc, settings):
 				description=BOLLO_DESCRIPTION,
 				# returns carry Actual charges with the opposite sign
 				tax_amount=-amount if doc.get("is_return") else amount,
+				cost_center=doc.get("cost_center") or settings.get("cost_center"),
 			),
 		)
 	for i, row in enumerate(doc.taxes, start=1):
