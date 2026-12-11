@@ -49,8 +49,27 @@ customer Payment Entry warns when the fees *collected* in the year (customer
 payments, not invoices) would pass the limit or 100,000.
 Natura sub-codes (N2.1, N2.2, N3.x, N6.x) are added to core's Tax Exemption Reason.
 
-Not yet: FatturaPA XML. Core's summary still treats the rivalsa row as a VAT rate;
-`DatiCassaPrevidenziale` (TC22) and the 0% summary on net + rivalsa come next.
+**FatturaPA XML** (`erpnext_italy.einvoice`). Core writes the e-invoice on submit
+from a template that reads every non-Actual tax row as VAT (the 4% rivalsa would
+become a 4% VAT rate). For RF19 companies the app writes the XML into core's file
+right after it (same `IT<P.IVA>_<progressivo>.xml` name and number), and the
+**Generate E-Invoice** button calls the same code:
+
+| Element | RF19 content |
+|---|---|
+| `RegimeFiscale` | RF19 |
+| `DettaglioLinee` | net amount per item, `AliquotaIVA` 0.00, `Natura` of the 0% row (N2.2) |
+| `DatiCassaPrevidenziale` | rivalsa: `TipoCassa` TC22, `AlCassa`, `ImportoContributoCassa`, `ImponibileCassa` (net total), `AliquotaIVA` 0.00, `Natura` |
+| Stamp duty | `DatiBollo` (`BolloVirtuale` SI, 2.00) when due; when charged to the customer also a line with `Natura` N1 (art. 15 DPR 633/72) |
+| `DatiRiepilogo` | one per Natura: `ImponibileImporto` = lines + cassa of that Natura (SDI check), `Imposta` 0.00, law reference |
+| `Causale` | the invoice wording, in pieces of 200 characters |
+| Credit notes | TD04 with positive amounts and `DatiFattureCollegate` |
+| `CodiceDestinatario` | customer's code; `0000000` (+ PEC) when missing; `XXXXXXX` for foreign customers (CAP 00000) |
+
+The XML is built with ElementTree in the XSD element order and text is reduced to
+the Latin-1 range the schema accepts. Tested against
+`Schema_del_file_xml_FatturaPA_v1.2.2.xsd` (set `FATTURAPA_XSD` to run
+`tests/test_einvoice.py::test_xsd`). Not covered: signing (`.p7m`) and sending to SDI.
 
 #### Piano dei conti CEE
 

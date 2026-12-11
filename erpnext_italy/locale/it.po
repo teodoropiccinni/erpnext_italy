@@ -223,3 +223,42 @@ msgstr "oltre 100.000, il regime forfettario cessa subito e l'IVA si applica dal
 
 msgid "over the limit of {0}, the regime ends next year."
 msgstr "oltre il limite di {0}, il regime cessa dall'anno prossimo."
+
+msgid "E-invoice: {0} is missing."
+msgstr "Fattura elettronica: manca {0}."
+
+msgid "E-invoice: the customer needs a Tax ID or a Fiscal Code."
+msgstr "Fattura elettronica: il cliente deve avere la Partita IVA o il Codice Fiscale."
+
+msgid "Set the Country Code on Address {0}."
+msgstr "Imposta il codice nazione nell'indirizzo {0}."
+
+msgid "Address {0}: the postal code (CAP) must have 5 digits."
+msgstr "Indirizzo {0}: il CAP deve avere 5 cifre."
+
+msgid "Set an Address on Company {0}."
+msgstr "Imposta un indirizzo per l'azienda {0}."
+
+msgid "Set the Customer Address."
+msgstr "Imposta l'indirizzo del cliente."
+
+msgid "Set both the Tax ID and the Fiscal Code on Company {0}."
+msgstr "Imposta sia la Partita IVA sia il Codice Fiscale dell'azienda {0}."
+
+msgid "Set the First Name and Last Name of the private customer {0}."
+msgstr "Imposta nome e cognome del cliente privato {0}."
+
+msgid "Set the Tax ID of the foreign customer {0}."
+msgstr "Imposta l'identificativo fiscale del cliente estero {0}."
+
+msgid "Set the 6-character Recipient Code (Codice Univoco Ufficio) of the public administration {0}."
+msgstr "Imposta il Codice Univoco Ufficio (6 caratteri) della pubblica amministrazione {0}."
+
+msgid "Row {0}: an RF19 invoice cannot carry VAT."
+msgstr "Riga {0}: una fattura in regime forfettario (RF19) non può contenere IVA."
+
+msgid "E-invoice: lines, cassa and stamp duty add up to {0}, the invoice total is {1}. Check discounts or charges the e-invoice cannot show."
+msgstr "Fattura elettronica: righe, cassa previdenziale e bollo sommano {0}, il totale della fattura è {1}. Controlla sconti o addebiti che la fattura elettronica non può rappresentare."
+
+msgid "E-invoice: the invoice number {0} is longer than 20 characters."
+msgstr "Fattura elettronica: il numero di fattura {0} supera i 20 caratteri."

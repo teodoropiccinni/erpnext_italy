@@ -32,10 +32,17 @@ doc_events = {
 	"Sales Invoice": {
 		"before_validate": "erpnext_italy.forfettario.sales_invoice_before_validate",
 		"before_submit": "erpnext_italy.forfettario.sales_invoice_before_submit",
+		# after core's on_submit (erpnext is installed first): RF19 XML replaces core's file
+		"on_submit": "erpnext_italy.einvoice.sales_invoice_on_submit",
 	},
 	"Payment Entry": {
 		"before_submit": "erpnext_italy.forfettario.payment_entry_before_submit",
 	},
+}
+
+# Sales Invoice "Generate E-Invoice" button: RF19 companies get the forfettario XML
+override_whitelisted_methods = {
+	"erpnext.regional.italy.utils.generate_single_invoice": "erpnext_italy.einvoice.generate_single_invoice",
 }
 
 # Regional overrides
