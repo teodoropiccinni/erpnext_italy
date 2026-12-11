@@ -28,6 +28,28 @@ what core lacks and changes core behaviour only through `regional_overrides`:
 - `after_install` / `after_migrate`: re-run core's Italian custom-field setup when an
   Italian company exists
 
+#### Regime forfettario (RF19)
+
+Company → section **Regime Forfettario** (shown when Fiscal Regime is RF19):
+
+| Group | Fields |
+|---|---|
+| Legal form | `legal_form` (in the E-Invoicing section); RF19 only for DI / LP |
+| Regime | start year, substitute tax rate 5/15 %, ATECO code, profitability coefficient (from the ATECO code), revenue limit (85,000) |
+| VAT | Natura (default N2.2), VAT account for the 0% row, law reference (≤ 100 chars), invoice wording |
+| Rivalsa | enabled, TipoCassa (default TC22 INPS), rate (4 %), account |
+| Stamp duty | automatic, threshold 77.47, amount 2.00, charged to customer, account |
+
+**Create → Regime Forfettario Tax Template** writes "Regime forfettario - ABBR"
+(rivalsa row + 0% VAT row with Natura and law reference). On each Sales Invoice of
+an RF19 company the app adds those rows when missing, refuses VAT, adds the stamp
+duty row above the threshold (removes it below), appends the legal wording to the
+terms, and warns on submit when the year's revenue passes the limit or 100,000.
+Natura sub-codes (N2.1, N2.2, N3.x, N6.x) are added to core's Tax Exemption Reason.
+
+Not yet: FatturaPA XML. Core's summary still treats the rivalsa row as a VAT rate;
+`DatiCassaPrevidenziale` (TC22) and the 0% summary on net + rivalsa come next.
+
 ### Installation
 
 Using bench, [install ERPNext](https://github.com/frappe/bench#installation) as mentioned here.
