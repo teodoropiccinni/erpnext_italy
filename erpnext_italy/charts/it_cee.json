@@ -14,6 +14,7 @@
 		"write_off_account": "511407",
 		"exchange_gain_loss_account": "52003",
 		"unrealized_exchange_gain_loss_account": "52003",
+		"unrealized_profit_loss_account": "39002",
 		"disposal_account": "41504",
 		"depreciation_expense_account": "511002",
 		"accumulated_depreciation_account": "11209",
@@ -172,7 +173,8 @@
 			},
 			"Conti transitori passivi": {
 				"account_number": "39",
-				"Arrotondamenti di apertura": {"account_number": "39001", "account_type": "Round Off for Opening"}
+				"Arrotondamenti di apertura": {"account_number": "39001", "account_type": "Round Off for Opening"},
+				"Utili e perdite non realizzati": {"account_number": "39002"}
 			}
 		},
 		"Ricavi": {
