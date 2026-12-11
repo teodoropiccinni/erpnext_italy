@@ -16,7 +16,18 @@ generation, supplier invoice import).
 
 ---
 
-## Repository Layout (current)
+## v16 baseline (2026-12-11)
+
+Core ERPNext v16 still ships `erpnext/regional/italy` (setup, utils, e-invoice.xml)
+plus `Import Supplier Invoice`, `Electronic Invoice Register` and the
+`Purchase eInvoice` print format. The 2022 copies of all of these, the legacy
+`setup.py`/`requirements.txt`/`MANIFEST.in` and the top-level `utils.py` (which
+the `utils/` package shadowed) were removed; packaging is `pyproject.toml`
+(flit). Build on core: import from `erpnext.regional.italy`, override through
+`regional_overrides` (last app wins), never re-register core's `doc_events`.
+New DocTypes must not reuse core names. The layout below is the target.
+
+## Repository Layout (target)
 
 ```
 erpnext_italy/

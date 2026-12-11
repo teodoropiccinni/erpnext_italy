@@ -1,0 +1,29 @@
+[project]
+name = "erpnext_italy"
+authors = [
+    { name = "Frappe Technologies Pvt Ltd", email = "developers@frappe.io" },
+]
+description = "Italian regional extensions for ERPNext v16 (e-invoicing, SDI import)"
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "GPL-3.0-only" }
+dynamic = ["version"]
+dependencies = [
+    "asn1crypto>=1.5",  # CMS/PKCS#7 parsing for .xml.p7m e-invoice extraction
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
