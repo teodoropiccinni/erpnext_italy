@@ -120,8 +120,12 @@ def clear_account_links(company: str):
 		"Salary Component Account",
 		"Asset Category Account",
 	):
-		if frappe.db.table_exists(doctype):
-			frappe.db.delete(doctype, {"company": company})
+		if not frappe.db.table_exists(doctype):
+			continue
+		meta = frappe.get_meta(doctype)
+		column = next((f for f in ("company", "company_name") if meta.has_field(f)), None)
+		if column:
+			frappe.db.delete(doctype, {column: company})
 
 	if frappe.db.table_exists("Warehouse"):
 		frappe.db.set_value("Warehouse", {"company": company}, "account", None, update_modified=False)

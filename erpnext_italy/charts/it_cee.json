@@ -10,7 +10,7 @@
 		"default_cash_account": "12403",
 		"default_bank_account": "12401",
 		"round_off_account": "511406",
-		"round_off_for_opening": "19002",
+		"round_off_for_opening": "39001",
 		"write_off_account": "511407",
 		"exchange_gain_loss_account": "52003",
 		"unrealized_exchange_gain_loss_account": "52003",
@@ -75,7 +75,7 @@
 					"account_number": "121",
 					"Rimanenze di merci": {"account_number": "12101", "account_type": "Stock"},
 					"Lavori in corso su ordinazione": {"account_number": "12102"},
-					"Acconti a fornitori": {"account_number": "12103"}
+					"Acconti a fornitori": {"account_number": "12103", "account_type": "Payable"}
 				},
 				"C.II) Crediti": {
 					"account_number": "122",
@@ -110,8 +110,7 @@
 			},
 			"Conti transitori": {
 				"account_number": "19",
-				"Apertura temporanea": {"account_number": "19001", "account_type": "Temporary"},
-				"Arrotondamenti di apertura": {"account_number": "19002", "account_type": "Round Off for Opening"}
+				"Apertura temporanea": {"account_number": "19001", "account_type": "Temporary"}
 			}
 		},
 		"Patrimonio netto": {
@@ -143,7 +142,7 @@
 				"account_number": "33",
 				"Debiti verso banche": {"account_number": "33001"},
 				"Debiti verso altri finanziatori": {"account_number": "33002"},
-				"Acconti da clienti": {"account_number": "33003"},
+				"Acconti da clienti": {"account_number": "33003", "account_type": "Receivable"},
 				"Debiti verso fornitori": {"account_number": "33004", "account_type": "Payable"},
 				"Fatture da ricevere": {"account_number": "33005"},
 				"Debiti tributari": {
@@ -165,6 +164,10 @@
 				"account_number": "34",
 				"Ratei passivi": {"account_number": "34001"},
 				"Risconti passivi": {"account_number": "34002"}
+			},
+			"Conti transitori passivi": {
+				"account_number": "39",
+				"Arrotondamenti di apertura": {"account_number": "39001", "account_type": "Round Off for Opening"}
 			}
 		},
 		"Ricavi": {
