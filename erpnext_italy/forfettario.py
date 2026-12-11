@@ -71,6 +71,8 @@ def validate_company(doc, method=None):
 			title=_("Regime Forfettario"),
 		)
 
+	validate_activities(doc)
+
 	if doc.get("ateco_code") and not doc.get("forfettario_coefficient"):
 		found = coefficient_for_ateco(doc.ateco_code)
 		if found:
@@ -102,6 +104,118 @@ def validate_company(doc, method=None):
 
 	if doc.get("forfettario_law_reference") and len(doc.forfettario_law_reference) > 100:
 		frappe.throw(_("Law Reference can be at most 100 characters (FatturaPA RiferimentoNormativo)."))
+
+
+def validate_activities(doc):
+	"""Activities table: coefficients, one primary, an income account each.
+
+	With ATECO codes in different coefficient groups the taxable income is
+	Σ revenue(activity) × coefficient(activity) (art. 1, c. 64, L. 190/2014), so
+	each activity's revenue goes to its own income account. The primary row
+	feeds ateco_code / forfettario_coefficient and the default income account.
+	"""
+	rows = doc.get("forfettario_activities") or []
+	if not rows:
+		return
+
+	codes = [r.ateco_code.strip() for r in rows]
+	if len(codes) != len(set(codes)):
+		frappe.throw(_("Each ATECO code can appear only once in Activities."))
+
+	for row in rows:
+		row.ateco_code = row.ateco_code.strip()
+		if not row.coefficient:
+			found = coefficient_for_ateco(row.ateco_code)
+			if not found:
+				frappe.throw(_("Row {0}: {1} is not a valid ATECO code.").format(row.idx, row.ateco_code))
+			row.coefficient = found[0]
+		if row.income_account:
+			company, root_type, is_group = frappe.db.get_value(
+				"Account", row.income_account, ["company", "root_type", "is_group"]
+			)
+			if company != doc.name or root_type != "Income" or is_group:
+				frappe.throw(
+					_("Row {0}: the income account must be a ledger (not a group) of type Income of {1}.").format(
+						row.idx, doc.name
+					)
+				)
+		elif not doc.is_new():
+			row.income_account = create_activity_account(doc, row)
+
+	primary = [r for r in rows if r.is_primary]
+	if len(primary) > 1:
+		frappe.throw(_("Only one activity can be the primary one."))
+	if not primary:
+		rows[0].is_primary = 1
+		primary = [rows[0]]
+
+	main = primary[0]
+	doc.ateco_code = main.ateco_code
+	doc.forfettario_coefficient = main.coefficient
+
+	activity_accounts = {r.income_account for r in rows if r.income_account}
+	if main.income_account and doc.get("default_income_account") not in activity_accounts:
+		doc.default_income_account = main.income_account
+
+	coefficients_by_account: dict[str, set] = {}
+	for r in rows:
+		if r.income_account:
+			coefficients_by_account.setdefault(r.income_account, set()).add(flt(r.coefficient))
+	if any(len(v) > 1 for v in coefficients_by_account.values()):
+		frappe.throw(_("Activities with different coefficients need different income accounts."))
+
+
+def create_activity_account(company_doc, row) -> str:
+	"""Ledger "Ricavi - <description> (ATECO <code>)" next to the default income account."""
+	parent = None
+	if company_doc.get("default_income_account"):
+		parent = frappe.db.get_value("Account", company_doc.default_income_account, "parent_account")
+	if not parent:
+		parent = frappe.db.get_value(
+			"Account", {"company": company_doc.name, "root_type": "Income", "is_group": 1, "account_number": "411"}
+		)
+	if not parent:
+		frappe.throw(_("Row {0}: set the income account; no income group found to create it in.").format(row.idx))
+
+	parent_number = frappe.db.get_value("Account", parent, "account_number") or ""
+	account_number = None
+	if parent_number:
+		siblings = frappe.get_all(
+			"Account",
+			filters={"company": company_doc.name, "parent_account": parent},
+			pluck="account_number",
+		)
+		numbers = [int(n) for n in siblings if n and n.isdigit() and n.startswith(parent_number)]
+		width = max((len(n) for n in siblings if n), default=len(parent_number) + 2)
+		account_number = str(max(numbers, default=int(parent_number) * 10 ** (width - len(parent_number))) + 1)
+
+	label = (row.description or "").strip() or f"attività {row.ateco_code}"
+	account = frappe.get_doc(
+		dict(
+			doctype="Account",
+			company=company_doc.name,
+			parent_account=parent,
+			account_name=f"Ricavi - {label} (ATECO {row.ateco_code})"[:140],
+			account_number=account_number,
+			account_type="Income Account",
+			is_group=0,
+		)
+	).insert(ignore_permissions=True)
+	frappe.msgprint(_("Income account {0} created.").format(account.name), alert=True)
+	return account.name
+
+
+def activity_accounts(company: str) -> dict[str, str]:
+	"""income account -> ATECO code for the company's activities."""
+	return {
+		r.income_account: r.ateco_code
+		for r in frappe.get_all(
+			"Forfettario Activity",
+			filters={"parent": company, "parenttype": "Company", "parentfield": "forfettario_activities"},
+			fields=["income_account", "ateco_code"],
+		)
+		if r.income_account
+	}
 
 
 @frappe.whitelist()
@@ -233,10 +347,26 @@ def add_invoice_note(doc, settings):
 
 def sales_invoice_before_submit(doc, method=None):
 	settings = get_settings(doc.company)
-	if not settings or doc.get("is_return"):
+	if not settings:
 		return
 
-	limit = flt(settings.get("forfettario_revenue_limit")) or c.FORFETTARIO_REVENUE_LIMIT
+	accounts = activity_accounts(doc.company)
+	if len(set(accounts.values())) > 1:
+		stray = [d.idx for d in doc.items if d.income_account not in accounts]
+		if stray:
+			frappe.msgprint(
+				_(
+					"Rows {0} post to an income account that is not one of the company's activities: "
+					"the revenue cannot be assigned to an ATECO code for the profitability coefficient."
+				).format(", ".join(map(str, stray))),
+				indicator="orange",
+				title=_("Regime Forfettario"),
+			)
+
+	if doc.get("is_return"):
+		return
+
+	limit =flt(settings.get("forfettario_revenue_limit")) or c.FORFETTARIO_REVENUE_LIMIT
 	year = getdate(doc.posting_date).year
 	invoiced = flt(
 		frappe.db.sql(

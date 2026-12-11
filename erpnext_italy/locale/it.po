@@ -158,3 +158,60 @@ msgstr "L'azienda {0} ha già documenti contabili ({1}). Il piano dei conti si p
 
 msgid "Chart of Accounts"
 msgstr "Piano dei conti"
+
+msgid "Activities (ATECO)"
+msgstr "Attività (ATECO)"
+
+msgid "Activities"
+msgstr "Attività"
+
+msgid "Forfettario Activity"
+msgstr "Attività regime forfettario"
+
+msgid "Primary activity. With several activities it is taken from the Activities table."
+msgstr "Attività principale. Con più attività viene presa dalla tabella Attività."
+
+msgid "One row per ATECO code. With codes in different coefficient groups, the revenue of each activity must be kept apart: each row has its own income account."
+msgstr "Una riga per codice ATECO. Con codici in gruppi di coefficiente diversi i ricavi di ogni attività vanno tenuti separati: ogni riga ha il proprio conto ricavi."
+
+msgid "Description"
+msgstr "Descrizione"
+
+msgid "Income Account"
+msgstr "Conto ricavi"
+
+msgid "Primary"
+msgstr "Principale"
+
+msgid "Filled from the ATECO code when empty."
+msgstr "Se vuoto viene ricavato dal codice ATECO."
+
+msgid "Revenue of this activity. Created under A.1 when empty."
+msgstr "Ricavi di questa attività. Se vuoto viene creato sotto A.1."
+
+msgid "Prevailing activity (codice attività prevalente)."
+msgstr "Attività prevalente."
+
+msgid "Each ATECO code can appear only once in Activities."
+msgstr "Ogni codice ATECO può comparire una sola volta tra le Attività."
+
+msgid "Row {0}: {1} is not a valid ATECO code."
+msgstr "Riga {0}: {1} non è un codice ATECO valido."
+
+msgid "Row {0}: the income account must be a ledger (not a group) of type Income of {1}."
+msgstr "Riga {0}: il conto ricavi deve essere un conto (non un gruppo) di tipo Ricavi di {1}."
+
+msgid "Only one activity can be the primary one."
+msgstr "Una sola attività può essere quella principale."
+
+msgid "Activities with different coefficients need different income accounts."
+msgstr "Attività con coefficienti diversi richiedono conti ricavi diversi."
+
+msgid "Row {0}: set the income account; no income group found to create it in."
+msgstr "Riga {0}: imposta il conto ricavi; non c'è un gruppo ricavi in cui crearlo."
+
+msgid "Income account {0} created."
+msgstr "Conto ricavi {0} creato."
+
+msgid "Rows {0} post to an income account that is not one of the company's activities: the revenue cannot be assigned to an ATECO code for the profitability coefficient."
+msgstr "Le righe {0} usano un conto ricavi che non appartiene alle attività dell'azienda: i ricavi non si possono attribuire a un codice ATECO per il coefficiente di redditività."

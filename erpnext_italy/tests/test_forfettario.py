@@ -20,6 +20,8 @@ class TestForfettarioRules(UnitTestCase):
 
 	def test_coefficient_for_ateco(self):
 		self.assertEqual(coefficient_for_ateco("62.01.00")[0], 67)  # software
+		self.assertEqual(coefficient_for_ateco("62.20.10")[0], 67)  # IT consulting (ATECO 2025)
+		self.assertEqual(coefficient_for_ateco("70.20.09")[0], 78)  # management consulting (ATECO 2025)
 		self.assertEqual(coefficient_for_ateco("74.10.21")[0], 78)  # graphic design
 		self.assertEqual(coefficient_for_ateco("47.81.01")[0], 40)  # street food sale
 		self.assertEqual(coefficient_for_ateco("47.89.09")[0], 54)  # other street sale

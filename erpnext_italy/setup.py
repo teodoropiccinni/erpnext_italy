@@ -53,6 +53,7 @@ def get_custom_fields():
 				fieldtype="Data",
 				insert_after="forfettario_rate",
 				length=10,
+				description="Primary activity. With several activities it is taken from the Activities table.",
 			),
 			dict(
 				fieldname="forfettario_coefficient",
@@ -60,6 +61,22 @@ def get_custom_fields():
 				fieldtype="Percent",
 				insert_after="ateco_code",
 				description="Coefficiente di redditività (L. 190/2014, allegato 4). Filled from the ATECO code when empty.",
+			),
+			dict(
+				fieldname="sb_forfettario_activities",
+				label="Activities (ATECO)",
+				fieldtype="Section Break",
+				insert_after="forfettario_invoice_note",
+				depends_on=RF19,
+			),
+			dict(
+				fieldname="forfettario_activities",
+				label="Activities",
+				fieldtype="Table",
+				options="Forfettario Activity",
+				insert_after="sb_forfettario_activities",
+				description="One row per ATECO code. With codes in different coefficient groups, the revenue of each "
+				"activity must be kept apart: each row has its own income account.",
 			),
 			dict(
 				fieldname="forfettario_revenue_limit",
@@ -109,7 +126,7 @@ def get_custom_fields():
 				fieldname="sb_forfettario_rivalsa",
 				label="Social Security Surcharge (Rivalsa)",
 				fieldtype="Section Break",
-				insert_after="forfettario_invoice_note",
+				insert_after="forfettario_activities",
 				depends_on=RF19,
 				collapsible=1,
 			),

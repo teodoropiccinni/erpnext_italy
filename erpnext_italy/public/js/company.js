@@ -1,4 +1,10 @@
 frappe.ui.form.on("Company", {
+	setup(frm) {
+		frm.set_query("income_account", "forfettario_activities", (doc) => ({
+			filters: { company: doc.name, root_type: "Income", is_group: 0 },
+		}));
+	},
+
 	refresh(frm) {
 		if (frm.is_new()) return;
 
