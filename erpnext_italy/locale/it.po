@@ -126,11 +126,7 @@ msgstr "Imposta prima il Conto IVA per la riga allo 0% nella sezione Regime forf
 msgid "Row {0}: invoices in the regime forfettario carry no VAT (rate must be 0)."
 msgstr "Riga {0}: le fatture in regime forfettario non hanno IVA (l'aliquota deve essere 0)."
 
-msgid "Revenue invoiced in {0} reaches {1}, over 100,000: the regime forfettario ends with this invoice and VAT applies from it (art. 1, c. 71, L. 190/2014)."
-msgstr "Il fatturato {0} arriva a {1}, oltre 100.000: il regime forfettario cessa con questa fattura e da essa si applica l'IVA (art. 1, c. 71, L. 190/2014)."
 
-msgid "Revenue invoiced in {0} reaches {1}, over the limit of {2}: the regime ends next year."
-msgstr "Il fatturato {0} arriva a {1}, oltre il limite di {2}: il regime cessa dall'anno prossimo."
 
 msgid "Apply Italian CEE Chart of Accounts"
 msgstr "Applica piano dei conti CEE italiano"
@@ -215,3 +211,15 @@ msgstr "Conto ricavi {0} creato."
 
 msgid "Rows {0} post to an income account that is not one of the company's activities: the revenue cannot be assigned to an ATECO code for the profitability coefficient."
 msgstr "Le righe {0} usano un conto ricavi che non appartiene alle attività dell'azienda: i ricavi non si possono attribuire a un codice ATECO per il coefficiente di redditività."
+
+msgid "Fees collected in {0} reach {1} with this payment"
+msgstr "I compensi incassati nel {0} arrivano a {1} con questo pagamento"
+
+msgid "Fees collected in {0} are {1}; if this invoice is paid in {0} they reach {2}"
+msgstr "I compensi incassati nel {0} sono {1}; se questa fattura viene pagata nel {0} arrivano a {2}"
+
+msgid "over 100,000, the regime forfettario ends immediately and VAT applies from the invoice that crosses it (art. 1, c. 71, L. 190/2014)."
+msgstr "oltre 100.000, il regime forfettario cessa subito e l'IVA si applica dalla fattura che supera il limite (art. 1, c. 71, L. 190/2014)."
+
+msgid "over the limit of {0}, the regime ends next year."
+msgstr "oltre il limite di {0}, il regime cessa dall'anno prossimo."

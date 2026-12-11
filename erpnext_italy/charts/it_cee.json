@@ -15,6 +15,8 @@
 		"exchange_gain_loss_account": "52003",
 		"unrealized_exchange_gain_loss_account": "52003",
 		"unrealized_profit_loss_account": "39002",
+		"default_deferred_revenue_account": "34002",
+		"default_deferred_expense_account": "13002",
 		"disposal_account": "41504",
 		"depreciation_expense_account": "511002",
 		"accumulated_depreciation_account": "11209",

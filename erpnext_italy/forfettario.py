@@ -366,30 +366,77 @@ def sales_invoice_before_submit(doc, method=None):
 	if doc.get("is_return"):
 		return
 
-	limit =flt(settings.get("forfettario_revenue_limit")) or c.FORFETTARIO_REVENUE_LIMIT
+	# The invoice counts when it is paid: warn if paying it this year crosses a limit.
 	year = getdate(doc.posting_date).year
-	invoiced = flt(
+	warn_revenue_limit(settings, year, collected_in_year(doc.company, year), flt(doc.base_grand_total))
+
+
+# ---------- revenue limit (cash basis) ----------
+# Forfettario income is on a cash basis (art. 1, c. 64, L. 190/2014): fees count
+# in the year they are collected, and so does the 85,000 / 100,000 limit. An
+# invoice of 2026 paid in 2027 is 2027 revenue.
+
+
+def collected_in_year(company: str, year: int, exclude_voucher: str | None = None) -> float:
+	"""Customer payments received in the year: credits to receivables from payment vouchers."""
+	return flt(
 		frappe.db.sql(
-			"""select coalesce(sum(base_net_total), 0) from `tabSales Invoice`
-			where company = %s and docstatus = 1 and year(posting_date) = %s and name != %s""",
-			(doc.company, year, doc.name),
+			"""select coalesce(sum(credit - debit), 0) from `tabGL Entry`
+			where company = %s and is_cancelled = 0 and party_type = 'Customer'
+			and voucher_type in ('Payment Entry', 'Journal Entry')
+			and year(posting_date) = %s and voucher_no != %s""",
+			(company, year, exclude_voucher or ""),
 		)[0][0]
 	)
-	total = invoiced + flt(doc.base_net_total)
+
+
+def warn_revenue_limit(settings, year: int, collected: float, amount: float, *, on_payment: bool = False):
+	limit = flt(settings.get("forfettario_revenue_limit")) or c.FORFETTARIO_REVENUE_LIMIT
+	total = collected + amount
+	if total <= limit:
+		return
+
+	if on_payment:
+		context = _("Fees collected in {0} reach {1} with this payment").format(
+			year, frappe.format(total, "Currency")
+		)
+	else:
+		context = _("Fees collected in {0} are {1}; if this invoice is paid in {0} they reach {2}").format(
+			year, frappe.format(collected, "Currency"), frappe.format(total, "Currency")
+		)
+
 	if total > c.FORFETTARIO_IMMEDIATE_EXIT:
 		frappe.msgprint(
-			_(
-				"Revenue invoiced in {0} reaches {1}, over 100,000: the regime forfettario ends with this "
-				"invoice and VAT applies from it (art. 1, c. 71, L. 190/2014)."
-			).format(year, frappe.format(total, "Currency")),
+			context
+			+ ": "
+			+ _(
+				"over 100,000, the regime forfettario ends immediately and VAT applies from the invoice "
+				"that crosses it (art. 1, c. 71, L. 190/2014)."
+			),
 			indicator="red",
 			title=_("Regime Forfettario"),
 		)
-	elif total > limit:
+	else:
 		frappe.msgprint(
-			_("Revenue invoiced in {0} reaches {1}, over the limit of {2}: the regime ends next year.").format(
-				year, frappe.format(total, "Currency"), frappe.format(limit, "Currency")
+			context + ": " + _("over the limit of {0}, the regime ends next year.").format(
+				frappe.format(limit, "Currency")
 			),
 			indicator="orange",
 			title=_("Regime Forfettario"),
 		)
+
+
+def payment_entry_before_submit(doc, method=None):
+	if doc.payment_type != "Receive" or doc.party_type != "Customer":
+		return
+	settings = get_settings(doc.company)
+	if not settings:
+		return
+	year = getdate(doc.posting_date).year
+	warn_revenue_limit(
+		settings,
+		year,
+		collected_in_year(doc.company, year, exclude_voucher=doc.name),
+		flt(doc.base_received_amount),
+		on_payment=True,
+	)

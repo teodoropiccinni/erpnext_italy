@@ -33,6 +33,9 @@ doc_events = {
 		"before_validate": "erpnext_italy.forfettario.sales_invoice_before_validate",
 		"before_submit": "erpnext_italy.forfettario.sales_invoice_before_submit",
 	},
+	"Payment Entry": {
+		"before_submit": "erpnext_italy.forfettario.payment_entry_before_submit",
+	},
 }
 
 # Regional overrides
