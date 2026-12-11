@@ -28,7 +28,12 @@
 		"default_advance_received_account": "33003",
 		"default_advance_paid_account": "12103",
 		"default_expense_claim_payable_account": "33009",
-		"default_payroll_payable_account": "33008"
+		"default_payroll_payable_account": "33008",
+		"purchase_expense_account": "51601",
+		"purchase_expense_contra_account": "511101",
+		"service_expense_account": "51716",
+		"expenses_added_to_stock_account": "51717",
+		"expenses_added_to_stock_contra_account": "511101"
 	},
 	"forfettario_defaults": {
 		"forfettario_vat_account": "3300603",
