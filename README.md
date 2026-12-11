@@ -50,6 +50,22 @@ Natura sub-codes (N2.1, N2.2, N3.x, N6.x) are added to core's Tax Exemption Reas
 Not yet: FatturaPA XML. Core's summary still treats the rivalsa row as a VAT rate;
 `DatiCassaPrevidenziale` (TC22) and the 0% summary on net + rivalsa come next.
 
+#### Piano dei conti CEE
+
+`erpnext_italy/charts/it_cee.json`: Italian chart of accounts following the
+civil-code balance sheet and income statement (artt. 2424-2425 c.c., D.Lgs.
+139/2015): 174 accounts, numbered by section (1 Attivo, 2 Patrimonio netto,
+3 Passivo, 4 Ricavi, 5 Costi), with ledgers for sole traders and forfettario
+professionals (titolare equity, Erario c/imposta sostitutiva, rivalsa INPS and
+stamp duty charged to customers, `Rimborsi spesa` for HRMS expense claims).
+
+ERPNext lists chart templates only from its own folder, so it is applied from
+the Company form: **Create → Apply Italian CEE Chart of Accounts**
+(`erpnext_italy.chart.apply_chart`). Like the Chart of Accounts Importer it works
+only before the company's first accounting document; it replaces the accounts,
+sets every company default by account number (and the forfettario accounts for
+RF19), and rebuilds the forfettario tax template.
+
 ### Installation
 
 Using bench, [install ERPNext](https://github.com/frappe/bench#installation) as mentioned here.
