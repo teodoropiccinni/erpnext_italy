@@ -1,0 +1,133 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: erpnext_italy\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Legal Form"
+msgstr "Forma giuridica"
+
+msgid "Regime Forfettario"
+msgstr "Regime forfettario"
+
+msgid "Start Year of the Activity"
+msgstr "Anno di inizio attività"
+
+msgid "Year the activity started: the 5% rate applies to it and the following four years."
+msgstr "Anno di inizio dell'attività: l'aliquota del 5% vale per quell'anno e per i quattro successivi."
+
+msgid "Substitute Tax Rate (%)"
+msgstr "Aliquota imposta sostitutiva (%)"
+
+msgid "ATECO Code"
+msgstr "Codice ATECO"
+
+msgid "Profitability Coefficient (%)"
+msgstr "Coefficiente di redditività (%)"
+
+msgid "Coefficiente di redditività (L. 190/2014, allegato 4). Filled from the ATECO code when empty."
+msgstr "Coefficiente di redditività (L. 190/2014, allegato 4). Se vuoto viene ricavato dal codice ATECO."
+
+msgid "Revenue Limit"
+msgstr "Limite ricavi/compensi"
+
+msgid "Warn when the year's invoiced revenue goes over it. Over 100,000 the regime ends immediately."
+msgstr "Avviso quando il fatturato dell'anno lo supera. Oltre 100.000 si esce subito dal regime."
+
+msgid "VAT Nature (Natura)"
+msgstr "Natura IVA"
+
+msgid "VAT Account for the 0% Row"
+msgstr "Conto IVA per la riga allo 0%"
+
+msgid "Tax account used by the 0% VAT row that carries the Natura on invoices."
+msgstr "Conto imposte della riga IVA allo 0% che riporta la Natura in fattura."
+
+msgid "Law Reference"
+msgstr "Riferimento normativo"
+
+msgid "<RiferimentoNormativo> on the VAT summary, at most 100 characters."
+msgstr "<RiferimentoNormativo> nel riepilogo IVA, al massimo 100 caratteri."
+
+msgid "Invoice Note"
+msgstr "Dicitura in fattura"
+
+msgid "Wording required on every forfettario invoice."
+msgstr "Dicitura obbligatoria su ogni fattura in regime forfettario."
+
+msgid "Social Security Surcharge (Rivalsa)"
+msgstr "Rivalsa previdenziale"
+
+msgid "Charge Social Security Surcharge"
+msgstr "Addebita rivalsa previdenziale"
+
+msgid "Rivalsa INPS Gestione Separata (art. 1, c. 212, L. 662/1996)."
+msgstr "Rivalsa INPS Gestione Separata (art. 1, c. 212, L. 662/1996)."
+
+msgid "Fund Type (TipoCassa)"
+msgstr "Tipo cassa"
+
+msgid "Surcharge Rate (%)"
+msgstr "Aliquota rivalsa (%)"
+
+msgid "Surcharge Account"
+msgstr "Conto rivalsa"
+
+msgid "Apply Stamp Duty Automatically"
+msgstr "Applica imposta di bollo automaticamente"
+
+msgid "Imposta di bollo on invoices without VAT over the threshold (DPR 642/1972)."
+msgstr "Imposta di bollo sulle fatture senza IVA oltre la soglia (DPR 642/1972)."
+
+msgid "Stamp Duty Threshold"
+msgstr "Soglia imposta di bollo"
+
+msgid "Stamp Duty Amount"
+msgstr "Importo imposta di bollo"
+
+msgid "Charge Stamp Duty to the Customer"
+msgstr "Addebita il bollo al cliente"
+
+msgid "Stamp Duty Account"
+msgstr "Conto imposta di bollo"
+
+msgid "Regime Forfettario Tax Template"
+msgstr "Modello imposte regime forfettario"
+
+msgid "Tax template {0} updated"
+msgstr "Modello imposte {0} aggiornato"
+
+msgid "The regime forfettario is only for natural persons: set Legal Form to {0}."
+msgstr "Il regime forfettario è riservato alle persone fisiche: imposta la Forma giuridica a {0}."
+
+msgid " or "
+msgstr " o "
+
+msgid "Profitability coefficient set to {0}% ({1})."
+msgstr "Coefficiente di redditività impostato al {0}% ({1})."
+
+msgid "The 5% rate applies only to the first five years of activity (from {0}): check it."
+msgstr "L'aliquota del 5% vale solo per i primi cinque anni di attività (dal {0}): verificala."
+
+msgid "{0}: account {1} does not belong to company {2}."
+msgstr "{0}: il conto {1} non appartiene all'azienda {2}."
+
+msgid "Law Reference can be at most 100 characters (FatturaPA RiferimentoNormativo)."
+msgstr "Il riferimento normativo può avere al massimo 100 caratteri (RiferimentoNormativo FatturaPA)."
+
+msgid "Company {0} is not in the regime forfettario (RF19)."
+msgstr "L'azienda {0} non è in regime forfettario (RF19)."
+
+msgid "Set the VAT Account for the 0% Row in the Regime Forfettario section first."
+msgstr "Imposta prima il Conto IVA per la riga allo 0% nella sezione Regime forfettario."
+
+msgid "Row {0}: invoices in the regime forfettario carry no VAT (rate must be 0)."
+msgstr "Riga {0}: le fatture in regime forfettario non hanno IVA (l'aliquota deve essere 0)."
+
+msgid "Revenue invoiced in {0} reaches {1}, over 100,000: the regime forfettario ends with this invoice and VAT applies from it (art. 1, c. 71, L. 190/2014)."
+msgstr "Il fatturato {0} arriva a {1}, oltre 100.000: il regime forfettario cessa con questa fattura e da essa si applica l'IVA (art. 1, c. 71, L. 190/2014)."
+
+msgid "Revenue invoiced in {0} reaches {1}, over the limit of {2}: the regime ends next year."
+msgstr "Il fatturato {0} arriva a {1}, oltre il limite di {2}: il regime cessa dall'anno prossimo."

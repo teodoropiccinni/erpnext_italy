@@ -1,0 +1,223 @@
+"""Custom fields and property setters added on top of core's Italian setup."""
+
+import frappe
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+from erpnext_italy import constants as c
+
+RF19 = "eval:(doc.fiscal_regime || '').startsWith('RF19')"
+RIVALSA = RF19 + " && doc.rivalsa_enabled"
+BOLLO = RF19 + " && doc.bollo_auto"
+
+
+def get_custom_fields():
+	return {
+		"Company": [
+			dict(
+				fieldname="legal_form",
+				label="Legal Form",
+				fieldtype="Select",
+				options="\n" + "\n".join(c.LEGAL_FORMS),
+				insert_after="vat_collectability",
+				print_hide=1,
+			),
+			# ----- Regime forfettario (shown only for RF19) -----
+			dict(
+				fieldname="sb_forfettario",
+				label="Regime Forfettario",
+				fieldtype="Section Break",
+				insert_after="liquidation_state",
+				depends_on=RF19,
+				collapsible=1,
+			),
+			dict(
+				fieldname="forfettario_start_year",
+				label="Start Year of the Activity",
+				fieldtype="Int",
+				insert_after="sb_forfettario",
+				mandatory_depends_on=RF19,
+				description="Year the activity started: the 5% rate applies to it and the following four years.",
+			),
+			dict(
+				fieldname="forfettario_rate",
+				label="Substitute Tax Rate (%)",
+				fieldtype="Select",
+				options="\n".join(c.FORFETTARIO_RATES),
+				insert_after="forfettario_start_year",
+				mandatory_depends_on=RF19,
+			),
+			dict(
+				fieldname="ateco_code",
+				label="ATECO Code",
+				fieldtype="Data",
+				insert_after="forfettario_rate",
+				length=10,
+			),
+			dict(
+				fieldname="forfettario_coefficient",
+				label="Profitability Coefficient (%)",
+				fieldtype="Percent",
+				insert_after="ateco_code",
+				description="Coefficiente di redditività (L. 190/2014, allegato 4). Filled from the ATECO code when empty.",
+			),
+			dict(
+				fieldname="forfettario_revenue_limit",
+				label="Revenue Limit",
+				fieldtype="Currency",
+				insert_after="forfettario_coefficient",
+				default=str(c.FORFETTARIO_REVENUE_LIMIT),
+				description="Warn when the year's invoiced revenue goes over it. Over 100,000 the regime ends immediately.",
+			),
+			dict(fieldname="cb_forfettario1", fieldtype="Column Break", insert_after="forfettario_revenue_limit"),
+			dict(
+				fieldname="forfettario_natura",
+				label="VAT Nature (Natura)",
+				fieldtype="Select",
+				options="\n".join(c.NATURA_CODES),
+				insert_after="cb_forfettario1",
+				default=c.NATURA_FORFETTARIO,
+			),
+			dict(
+				fieldname="forfettario_vat_account",
+				label="VAT Account for the 0% Row",
+				fieldtype="Link",
+				options="Account",
+				insert_after="forfettario_natura",
+				mandatory_depends_on=RF19,
+				description="Tax account used by the 0% VAT row that carries the Natura on invoices.",
+			),
+			dict(
+				fieldname="forfettario_law_reference",
+				label="Law Reference",
+				fieldtype="Data",
+				length=100,
+				insert_after="forfettario_vat_account",
+				default=c.FORFETTARIO_LAW_REFERENCE,
+				description="<RiferimentoNormativo> on the VAT summary, at most 100 characters.",
+			),
+			dict(
+				fieldname="forfettario_invoice_note",
+				label="Invoice Note",
+				fieldtype="Small Text",
+				insert_after="forfettario_law_reference",
+				default=c.FORFETTARIO_INVOICE_NOTE,
+				description="Wording required on every forfettario invoice.",
+			),
+			# ----- Rivalsa INPS -----
+			dict(
+				fieldname="sb_forfettario_rivalsa",
+				label="Social Security Surcharge (Rivalsa)",
+				fieldtype="Section Break",
+				insert_after="forfettario_invoice_note",
+				depends_on=RF19,
+				collapsible=1,
+			),
+			dict(
+				fieldname="rivalsa_enabled",
+				label="Charge Social Security Surcharge",
+				fieldtype="Check",
+				insert_after="sb_forfettario_rivalsa",
+				description="Rivalsa INPS Gestione Separata (art. 1, c. 212, L. 662/1996).",
+			),
+			dict(
+				fieldname="rivalsa_cassa_type",
+				label="Fund Type (TipoCassa)",
+				fieldtype="Select",
+				options="\n".join(c.CASSA_TYPES),
+				insert_after="rivalsa_enabled",
+				default=c.CASSA_INPS,
+				depends_on=RIVALSA,
+				mandatory_depends_on=RIVALSA,
+			),
+			dict(
+				fieldname="rivalsa_rate",
+				label="Surcharge Rate (%)",
+				fieldtype="Percent",
+				insert_after="rivalsa_cassa_type",
+				default="4",
+				depends_on=RIVALSA,
+				mandatory_depends_on=RIVALSA,
+			),
+			dict(
+				fieldname="rivalsa_account",
+				label="Surcharge Account",
+				fieldtype="Link",
+				options="Account",
+				insert_after="rivalsa_rate",
+				depends_on=RIVALSA,
+				mandatory_depends_on=RIVALSA,
+			),
+			# ----- Imposta di bollo -----
+			dict(fieldname="cb_forfettario_bollo", fieldtype="Column Break", insert_after="rivalsa_account"),
+			dict(
+				fieldname="bollo_auto",
+				label="Apply Stamp Duty Automatically",
+				fieldtype="Check",
+				insert_after="cb_forfettario_bollo",
+				default="1",
+				description="Imposta di bollo on invoices without VAT over the threshold (DPR 642/1972).",
+			),
+			dict(
+				fieldname="bollo_threshold",
+				label="Stamp Duty Threshold",
+				fieldtype="Currency",
+				insert_after="bollo_auto",
+				default=str(c.BOLLO_THRESHOLD),
+				depends_on=BOLLO,
+			),
+			dict(
+				fieldname="bollo_amount",
+				label="Stamp Duty Amount",
+				fieldtype="Currency",
+				insert_after="bollo_threshold",
+				default=str(c.BOLLO_AMOUNT),
+				depends_on=BOLLO,
+			),
+			dict(
+				fieldname="bollo_charged_to_customer",
+				label="Charge Stamp Duty to the Customer",
+				fieldtype="Check",
+				insert_after="bollo_amount",
+				default="1",
+				depends_on=BOLLO,
+			),
+			dict(
+				fieldname="bollo_account",
+				label="Stamp Duty Account",
+				fieldtype="Link",
+				options="Account",
+				insert_after="bollo_charged_to_customer",
+				depends_on=BOLLO,
+				mandatory_depends_on=BOLLO,
+			),
+		],
+	}
+
+
+def make_custom_fields():
+	create_custom_fields(get_custom_fields(), update=True)
+
+
+def extend_natura_options():
+	"""Add the Natura sub-codes to core's tax_exemption_reason.
+
+	A property setter, not an edit of core's Custom Field: core's setup rewrites
+	the field's options whenever it runs (new Italian company, migrate).
+	"""
+	options = "\n".join(["", *c.NATURA_CODES, *c.LEGACY_NATURA_CODES])
+	for doctype in ("Sales Taxes and Charges", "Sales Invoice Item"):
+		if frappe.get_meta(doctype).get_field("tax_exemption_reason"):
+			make_property_setter(
+				doctype,
+				"tax_exemption_reason",
+				"options",
+				options,
+				"Text",
+				validate_fields_for_doctype=False,
+			)
+
+
+def setup():
+	make_custom_fields()
+	extend_natura_options()

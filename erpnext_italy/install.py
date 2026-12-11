@@ -2,15 +2,23 @@ import frappe
 
 
 def after_install():
-	ensure_core_italy_setup()
+	setup_all()
 
 
 def after_migrate():
+	setup_all()
+
+
+def setup_all():
 	ensure_core_italy_setup()
+
+	from erpnext_italy.setup import setup
+
+	setup()
 
 
 def ensure_core_italy_setup():
-	"""Make sure core's Italian custom fields exist.
+	"""Make sure core's Italian custom fields exist (ours are inserted after them).
 
 	ERPNext creates them only when a company with country Italy is set up; a site
 	that installs this app first, or whose Italian company predates a core change,

@@ -20,6 +20,21 @@ required_apps = ["frappe/erpnext"]
 after_install = "erpnext_italy.install.after_install"
 after_migrate = "erpnext_italy.install.after_migrate"
 
+# Regime forfettario configurator (Company) and invoice automation
+# ----------------------------------------------------------------
+
+doctype_js = {"Company": "public/js/company.js"}
+
+doc_events = {
+	"Company": {
+		"validate": "erpnext_italy.forfettario.validate_company",
+	},
+	"Sales Invoice": {
+		"before_validate": "erpnext_italy.forfettario.sales_invoice_before_validate",
+		"before_submit": "erpnext_italy.forfettario.sales_invoice_before_submit",
+	},
+}
+
 # Regional overrides
 # ------------------
 # regional_overrides = {
