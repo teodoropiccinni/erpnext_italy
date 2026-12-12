@@ -1,12 +1,24 @@
-"""FatturaPA XML (format 1.2, FPR12 / FPA12) for regime forfettario (RF19) invoices.
+"""FatturaPA XML (format 1.2, FPR12 / FPA12) for the Sales Invoices of Italian companies.
 
 Core erpnext.regional.italy writes the e-invoice on submit from its own
-template, but that template knows nothing of the forfettario: it reads every
-non-Actual tax row as VAT (the 4% rivalsa INPS would become a 4% VAT rate),
-has no DatiCassaPrevidenziale and writes "VENDITA" as Causale.
+template, but that template reads every non-Actual tax row as VAT (the 4%
+rivalsa INPS of the forfettario would become a 4% VAT rate; the split-payment
+row would become a -22% rate), has no DatiCassaPrevidenziale, writes no
+EsigibilitaIVA and "VENDITA" as Causale.
 
-For a company in RF19 this module replaces core's file right after core has
-written it (same name, same progressive number):
+For every company whose country is Italy this module replaces core's file right
+after core has written it (same name, same progressive number).
+
+Ordinary regime (RF01 and the others but RF19):
+
+- lines: VAT rate and amount per item from the item-wise tax details; 0% lines
+  get the Natura and law reference of their 0% tax row;
+- split payment (negative-rate VAT row): EsigibilitaIVA S, the document total
+  includes the VAT, the payment is the net;
+- other Actual charges: lines with Natura N1 (art. 15 DPR 633/72);
+- DatiBollo when the lines without VAT (N1, N2, N3.5, N3.6, N4, N5, N7) exceed 77.47.
+
+Regime forfettario (RF19):
 
 - lines: AliquotaIVA 0.00 and the Natura of the 0% VAT row (N2.2 by default);
 - rivalsa INPS: DatiCassaPrevidenziale (TipoCassa TC22, AlCassa, ImportoContributoCassa,
@@ -33,7 +45,7 @@ from frappe import _
 from frappe.utils import cint, cstr, flt, getdate, strip_html_tags
 
 from erpnext_italy import constants as c
-from erpnext_italy.forfettario import bollo_due, code, get_settings
+from erpnext_italy.forfettario import bollo_due, code, is_forfettario
 
 NAMESPACE = "http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2"
 ITALY = "IT"
@@ -42,6 +54,13 @@ RECIPIENT_UNKNOWN = "0000000"  # Italian customer without SDI code: PEC or casse
 CAP_FOREIGN = "00000"
 NATURA_BOLLO = "N1"
 BOLLO_LAW_REFERENCE = "Imposta di bollo addebitata al cliente, esclusa art. 15 DPR 633/72"
+# Actual charges on an ordinary invoice (expenses paid in the customer's name)
+NATURA_CHARGES = "N1"
+CHARGES_LAW_REFERENCE = "Esclusa art. 15 DPR 633/72"
+# stamp duty is due when these amounts exceed 77.47: operations without VAT, except
+# exports and intra-EU supplies (N3.1-N3.4, exempt from stamp duty) and reverse charge (N6)
+BOLLO_NATURE = ("N1", "N2", "N2.1", "N2.2", "N3.5", "N3.6", "N4", "N5", "N7")
+ITALY_NAMES = ("Italy", "Italia", "Italian Republic", "Repubblica Italiana")
 CAUSALE_LENGTH = 200
 
 ET.register_namespace("p", NAMESPACE)
@@ -135,25 +154,36 @@ def strip_country(tax_id, country: str) -> str:
 	return tax_id
 
 
-def summarize(lines: list[dict], cassa: list[dict], laws: dict[str, str]) -> list[dict]:
-	"""DatiRiepilogo: one row per (rate, Natura), taxable = lines + cassa of that key.
+def summarize(
+	lines: list[dict], cassa: list[dict], laws: dict[str, str], collectability: str | None = None
+) -> list[dict]:
+	"""DatiRiepilogo: one row per (rate, Natura); taxable = lines + cassa of that key,
+	tax = their VAT. EsigibilitaIVA (I/D/S) only on rows that carry VAT.
 
 	Amounts are already signed for the document (credit notes positive).
 	"""
 	rows: dict[tuple, dict] = {}
 
-	def add(vat_rate, natura, taxable):
+	def add(vat_rate, natura, taxable, tax):
 		key = (rate(vat_rate), natura or "")
 		row = rows.setdefault(
 			key,
-			dict(vat_rate=key[0], natura=natura or None, taxable=0.0, tax=0.0, law=laws.get(natura or "")),
+			dict(
+				vat_rate=key[0],
+				natura=natura or None,
+				taxable=0.0,
+				tax=0.0,
+				law=laws.get(natura or ""),
+				collectability=collectability if flt(vat_rate) and not natura else None,
+			),
 		)
 		row["taxable"] = flt(row["taxable"] + flt(taxable), 2)
+		row["tax"] = flt(row["tax"] + flt(tax), 2)
 
 	for line in lines:
-		add(line["vat_rate"], line.get("natura"), line["total"])
+		add(line["vat_rate"], line.get("natura"), line["total"], line.get("tax"))
 	for row in cassa:
-		add(row["vat_rate"], row.get("natura"), row["amount"])
+		add(row["vat_rate"], row.get("natura"), row["amount"], row.get("tax"))
 	return list(rows.values())
 
 
@@ -296,6 +326,7 @@ def render(data: dict) -> bytes:
 		_sub(el, "Natura", row.get("natura"))
 		_sub(el, "ImponibileImporto", amount(row["taxable"]))
 		_sub(el, "Imposta", amount(row["tax"]))
+		_sub(el, "EsigibilitaIVA", row.get("collectability"))
 		_sub(el, "RiferimentoNormativo", latin(row.get("law"), 100))
 
 	payment = data.get("payment")
@@ -344,11 +375,149 @@ def _address_data(name: str, *, foreign_cap: bool = True) -> dict:
 	)
 
 
+def _item_line(item, sign: int, no: int, *, vat_rate=0, tax=0.0, natura=None) -> dict:
+	qty = abs(flt(item.qty)) or 1.0
+	total = flt(item.net_amount) * sign
+	description = latin(strip_html_tags(item.description or ""), 1000, multiline=True)
+	return dict(
+		no=no,
+		item_code=latin(item.item_code, 35),
+		description=description or latin(item.item_name, 1000),
+		qty=qty,
+		uom=latin(item.get("uom") or item.get("stock_uom"), 10),
+		unit_price=total / qty,
+		total=total,
+		vat_rate=vat_rate,
+		tax=tax,
+		natura=natura,
+	)
+
+
+def _charge_line(row, sign: int, no: int, *, natura) -> dict:
+	total = flt(row.tax_amount) * sign
+	return dict(
+		no=no,
+		description=latin(row.description or row.account_head, 1000),
+		qty=1,
+		unit_price=total,
+		total=total,
+		vat_rate=0,
+		natura=natura,
+	)
+
+
+def _is_bollo_row(row, company) -> bool:
+	if row.charge_type != "Actual":
+		return False
+	if company.get("bollo_account"):
+		return row.account_head == company.bollo_account
+	return "bollo" in cstr(row.description).lower()
+
+
+def _forfettario_lines(doc, company, sign: int):
+	"""RF19: every line at 0% with the forfettario Natura; rivalsa as cassa."""
+	vat_account = company.get("forfettario_vat_account")
+	natura = code(company.get("forfettario_natura") or c.NATURA_FORFETTARIO)
+	law = company.get("forfettario_law_reference") or c.FORFETTARIO_LAW_REFERENCE
+	cassa, extra, bollo = [], [], 0.0
+	for row in doc.get("taxes") or []:
+		if row.account_head == vat_account and row.charge_type != "Actual":
+			if flt(row.tax_amount):
+				frappe.throw(_("Row {0}: an RF19 invoice cannot carry VAT.").format(row.idx))
+			natura = code(row.tax_exemption_reason) or natura
+			law = row.tax_exemption_law or law
+		elif _is_bollo_row(row, company):
+			bollo += flt(row.tax_amount) * sign
+		elif (
+			company.get("rivalsa_enabled")
+			and row.account_head == company.get("rivalsa_account")
+			and row.charge_type != "Actual"
+		):
+			cassa.append(
+				dict(
+					type=code(company.get("rivalsa_cassa_type") or c.CASSA_INPS),
+					rate=row.rate,
+					amount=flt(row.tax_amount) * sign,
+					base=flt(doc.net_total) * sign,
+					vat_rate=0,
+				)
+			)
+		elif flt(row.tax_amount):
+			extra.append(row)
+
+	for row in cassa:
+		row["natura"] = natura
+	lines = [_item_line(item, sign, i, natura=natura) for i, item in enumerate(doc.items, start=1)]
+	# other charges (e.g. expenses re-invoiced) are part of the fee
+	lines += [_charge_line(row, sign, len(lines) + i, natura=natura) for i, row in enumerate(extra, start=1)]
+	return lines, cassa, {natura: law}, bollo, 0.0
+
+
+def _vat_lines(doc, company, sign: int):
+	"""Ordinary regime: VAT rate and amount per item from the item-wise tax details.
+
+	VAT rows are non-Actual rows on Tax accounts; a negative-rate row is the split
+	payment (its VAT is added back to the document total). Zero-rate rows give the
+	Natura and law reference. Other Actual charges become N1 lines (art. 15).
+	"""
+	vat_rows, laws, extra = {}, {}, []
+	bollo = split_vat = 0.0
+	default_natura = None
+	for row in doc.get("taxes") or []:
+		is_tax = frappe.get_cached_value("Account", row.account_head, "account_type") == "Tax"
+		if _is_bollo_row(row, company):
+			bollo += flt(row.tax_amount) * sign
+		elif row.charge_type != "Actual" and is_tax:
+			if flt(row.rate) < 0:
+				split_vat += -flt(row.tax_amount) * sign
+				continue
+			vat_rows[row.name] = row
+			if row.tax_exemption_reason:
+				laws[code(row.tax_exemption_reason)] = row.tax_exemption_law or ""
+				if not flt(row.rate):
+					default_natura = default_natura or code(row.tax_exemption_reason)
+		elif flt(row.tax_amount):
+			extra.append(row)
+
+	per_item: dict[str, list] = {}
+	for d in doc.get("item_wise_tax_details") or []:
+		row = vat_rows.get(d.tax_row)
+		if not row:
+			continue
+		values = per_item.setdefault(d.item_row, [0.0, 0.0, None])
+		values[0] += flt(d.rate)
+		values[1] += flt(d.amount)
+		if row.tax_exemption_reason and not flt(d.rate):
+			values[2] = code(row.tax_exemption_reason)
+
+	lines = []
+	for item in doc.items:
+		vat_rate, tax, natura = per_item.get(item.name, [0.0, 0.0, None])
+		if flt(vat_rate):
+			natura = None
+		else:
+			natura = natura or default_natura
+			if not natura:
+				frappe.throw(
+					_("Row {0}: item {1} has no VAT and no Natura (Tax Exemption Reason on a 0% tax row).").format(
+						item.idx, item.item_code
+					),
+					title=_("E-Invoicing Information Missing"),
+				)
+		lines.append(_item_line(item, sign, len(lines) + 1, vat_rate=vat_rate, tax=flt(tax) * sign, natura=natura))
+
+	for row in extra:
+		lines.append(_charge_line(row, sign, len(lines) + 1, natura=NATURA_CHARGES))
+	if extra:
+		laws.setdefault(NATURA_CHARGES, CHARGES_LAW_REFERENCE)
+	return lines, [], laws, bollo, flt(split_vat, 2)
+
+
 def collect(doc, progressive_number: str) -> dict:
 	"""Everything the XML needs, read from the Sales Invoice and its masters."""
-	settings = get_settings(doc.company)
-	if not settings:
-		frappe.throw(_("Company {0} is not in the regime forfettario (RF19).").format(doc.company))
+	settings = frappe.get_cached_doc("Company", doc.company)
+	if not settings.get("fiscal_regime"):
+		frappe.throw(_("Set the Fiscal Regime on Company {0}.").format(doc.company))
 	if not doc.get("company_address"):
 		frappe.throw(_("Set an Address on Company {0}.").format(doc.company), title=_("E-Invoicing Information Missing"))
 	if not doc.get("customer_address"):
@@ -413,71 +582,10 @@ def collect(doc, progressive_number: str) -> dict:
 	if recipient != RECIPIENT_UNKNOWN:
 		pec = None
 
-	# --- tax rows
-	vat_account = settings.get("forfettario_vat_account")
-	natura = code(settings.get("forfettario_natura") or c.NATURA_FORFETTARIO)
-	law = settings.get("forfettario_law_reference") or c.FORFETTARIO_LAW_REFERENCE
-	cassa, extra_lines, bollo_charged = [], [], 0.0
-	for row in doc.get("taxes") or []:
-		if row.account_head == vat_account and row.charge_type != "Actual":
-			if flt(row.tax_amount):
-				frappe.throw(_("Row {0}: an RF19 invoice cannot carry VAT.").format(row.idx))
-			natura = code(row.tax_exemption_reason) or natura
-			law = row.tax_exemption_law or law
-		elif row.account_head == settings.get("bollo_account") and row.charge_type == "Actual":
-			bollo_charged += flt(row.tax_amount) * sign
-		elif (
-			settings.get("rivalsa_enabled")
-			and row.account_head == settings.get("rivalsa_account")
-			and row.charge_type != "Actual"
-		):
-			cassa.append(
-				dict(
-					type=code(settings.get("rivalsa_cassa_type") or c.CASSA_INPS),
-					rate=row.rate,
-					amount=flt(row.tax_amount) * sign,
-					base=flt(doc.net_total) * sign,
-					vat_rate=0,
-				)
-			)
-		elif flt(row.tax_amount):
-			extra_lines.append(row)
-
-	for row in cassa:
-		row["natura"] = natura
-
-	# --- lines
-	lines = []
-	for item in doc.items:
-		qty = abs(flt(item.qty)) or 1.0
-		total = flt(item.net_amount) * sign
-		description = latin(strip_html_tags(item.description or ""), 1000, multiline=True)
-		lines.append(
-			dict(
-				no=len(lines) + 1,
-				item_code=latin(item.item_code, 35),
-				description=description or latin(item.item_name, 1000),
-				qty=qty,
-				uom=latin(item.get("uom") or item.get("stock_uom"), 10),
-				unit_price=total / qty,
-				total=total,
-				vat_rate=0,
-				natura=natura,
-			)
-		)
-	for row in extra_lines:  # other charges (e.g. expenses re-invoiced) are part of the fee
-		total = flt(row.tax_amount) * sign
-		lines.append(
-			dict(
-				no=len(lines) + 1,
-				description=latin(row.description or row.account_head, 1000),
-				qty=1,
-				unit_price=total,
-				total=total,
-				vat_rate=0,
-				natura=natura,
-			)
-		)
+	forfettario = is_forfettario(company.get("fiscal_regime"))
+	lines, cassa, laws, bollo_charged, split_vat = (
+		_forfettario_lines(doc, company, sign) if forfettario else _vat_lines(doc, company, sign)
+	)
 
 	bollo_amount = None
 	if bollo_charged:
@@ -493,24 +601,31 @@ def collect(doc, progressive_number: str) -> dict:
 				natura=NATURA_BOLLO,
 			)
 		)
-	elif bollo_due(abs(flt(doc.grand_total)), settings.get("bollo_threshold") or c.BOLLO_THRESHOLD):
+	else:
 		# due but paid by the seller: declared, not on the lines
-		bollo_amount = flt(settings.get("bollo_amount")) or c.BOLLO_AMOUNT
+		without_vat = sum(abs(flt(line["total"])) for line in lines if code(line.get("natura")) in BOLLO_NATURE)
+		without_vat += sum(abs(flt(row["amount"])) for row in cassa if code(row.get("natura")) in BOLLO_NATURE)
+		if bollo_due(without_vat, company.get("bollo_threshold") or c.BOLLO_THRESHOLD):
+			bollo_amount = flt(company.get("bollo_amount")) or c.BOLLO_AMOUNT
+	laws.setdefault(NATURA_BOLLO, BOLLO_LAW_REFERENCE)
 
-	summary = summarize(lines, cassa, {natura: law, NATURA_BOLLO: BOLLO_LAW_REFERENCE})
+	collectability = code(doc.get("vat_collectability")) or None
+	summary = summarize(lines, cassa, laws, collectability=collectability)
 
+	# split payment: the document total includes the VAT the public administration pays to the State
 	grand_total = flt(doc.grand_total) * sign
+	document_total = flt(grand_total + split_vat, 2)
 	summed = flt(sum(r["taxable"] + r["tax"] for r in summary), 2)
-	if abs(summed - grand_total) > 0.01:
+	if abs(summed - document_total) > 0.01:
 		frappe.throw(
 			_(
 				"E-invoice: lines, cassa and stamp duty add up to {0}, the invoice total is {1}. "
 				"Check discounts or charges the e-invoice cannot show."
-			).format(summed, grand_total)
+			).format(summed, document_total)
 		)
 
-	total, rounding = grand_total, 0.0
-	if not cint(doc.get("disable_rounded_total")) and flt(doc.get("rounded_total")):
+	total, rounding = document_total, 0.0
+	if not split_vat and not cint(doc.get("disable_rounded_total")) and flt(doc.get("rounded_total")):
 		total = flt(doc.rounded_total) * sign
 		rounding = flt(total - grand_total, 2)
 
@@ -549,7 +664,7 @@ def collect(doc, progressive_number: str) -> dict:
 			vat_code=strip_country(company.tax_id, seller_country),
 			fiscal_code=cstr(company.fiscal_code).strip().upper(),
 			name=latin(company.company_name, 80),
-			regime=c.FORFETTARIO_REGIME,
+			regime=code(company.fiscal_regime),
 			address=seller_address,
 			rea=rea,
 		),
@@ -563,7 +678,7 @@ def collect(doc, progressive_number: str) -> dict:
 			cassa=cassa,
 			total=total,
 			rounding=rounding,
-			causale=chunks(settings.get("forfettario_invoice_note") or c.FORFETTARIO_INVOICE_NOTE),
+			causale=chunks(settings.get("forfettario_invoice_note") or c.FORFETTARIO_INVOICE_NOTE) if forfettario else [],
 		),
 		orders=orders,
 		linked=linked,
@@ -644,19 +759,23 @@ def attach(doc):
 	return file
 
 
+def is_italian(company: str) -> bool:
+	return frappe.get_cached_value("Company", company, "country") in ITALY_NAMES
+
+
 def sales_invoice_on_submit(doc, method=None):
 	"""Runs after core's on_submit (erpnext is installed first) and replaces its XML."""
-	if doc.get("is_opening") == "Yes" or not get_settings(doc.company):
+	if doc.get("is_opening") == "Yes" or not is_italian(doc.company):
 		return
 	attach(doc)
 
 
 @frappe.whitelist()
 def generate_single_invoice(docname: str):
-	"""Override of core's "Generate E-Invoice" for RF19 companies."""
+	"""Override of core's "Generate E-Invoice": this module's XML for Italian companies."""
 	doc = frappe.get_doc("Sales Invoice", docname)
 	frappe.has_permission("Sales Invoice", doc=doc, throw=True)
-	if not get_settings(doc.company):
+	if not is_italian(doc.company):
 		from erpnext.regional.italy.utils import generate_single_invoice as core_generate
 
 		return core_generate(docname)

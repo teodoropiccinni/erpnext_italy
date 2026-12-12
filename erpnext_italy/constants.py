@@ -88,6 +88,44 @@ LEGAL_FORMS = [
 
 NATURAL_PERSON_LEGAL_FORMS = ("DI", "LP")
 
+# Società di capitali (and consortia/cooperatives with share capital): REA data
+# on documents (art. 2250 c.c.), IRES/IRAP, CEE chart variant "capital_company".
+CAPITAL_LEGAL_FORMS = ("SRL", "SRLS", "SPA", "SAPA", "SCARL", "CONS", "SE", "SCE")
+# share capital limits (art. 2463 / 2463-bis / 2327 c.c.)
+SRL_MIN_CAPITAL = 1.0
+SRLS_MAX_CAPITAL = 9999.99
+SPA_MIN_CAPITAL = 50000.0
+
+# ---------- VAT (ordinary regime) ----------
+
+VAT_RATES = (22, 10, 5, 4)
+VAT_STANDARD_RATE = 22
+SPLIT_PAYMENT_LAW = "Art. 17-ter DPR 633/72 - scissione dei pagamenti"
+# Zero-rate sales templates: (title, Natura code, RiferimentoNormativo ≤ 100 chars)
+VAT_ZERO_RATE_SALES = [
+	("Esente art. 10", "N4", "Operazione esente art. 10 DPR 633/72"),
+	("Non imponibile - esportazione", "N3.1", "Non imponibile art. 8 c.1 DPR 633/72"),
+	("Non imponibile - cessione intra-UE", "N3.2", "Non imponibile art. 41 DL 331/93"),
+	("Non soggetta - servizi art. 7-ter", "N2.1", "Operazione non soggetta art. 7-ter DPR 633/72"),
+	("Inversione contabile", "N6.9", "Inversione contabile art. 17 c.6 DPR 633/72"),
+	("Esclusa art. 15", "N1", "Esclusa art. 15 DPR 633/72"),
+]
+# account numbers in the CEE chart (variant "ordinary_vat")
+VAT_DEBIT_ACCOUNT = "3300605"  # Erario c/IVA a debito (sales)
+VAT_CREDIT_ACCOUNT = "1220304"  # Erario c/IVA a credito (purchases)
+VAT_SETTLEMENT_ACCOUNT = "3300606"  # Erario c/liquidazione IVA
+# Split payment: ERPNext v16 keys each item's tax rates by account, so the VAT row and
+# the opposite row need two accounts; they net to zero and stay out of the settlement.
+SPLIT_VAT_ACCOUNT = "3300609"  # Erario c/IVA in scissione dei pagamenti (+)
+SPLIT_REVERSAL_ACCOUNT = "3300610"  # IVA in scissione dei pagamenti a carico dell'ente (-)
+
+# ---------- withholding tax on purchases (sostituto d'imposta) ----------
+
+WITHHOLDING_CATEGORY = "Ritenuta d'acconto professionisti 20%"
+WITHHOLDING_RATE = 20.0
+WITHHOLDING_ACCOUNT = "3300602"  # Erario c/ritenute da versare
+WITHHOLDING_F24_CODE = "1040"
+
 FORFETTARIO_REGIME = "RF19"
 FORFETTARIO_RATES = ("5", "15")
 FORFETTARIO_REDUCED_RATE_YEARS = 5  # 5% for the start year and the following four

@@ -27,12 +27,18 @@ doctype_js = {"Company": "public/js/company.js"}
 
 doc_events = {
 	"Company": {
-		"validate": "erpnext_italy.forfettario.validate_company",
+		"validate": [
+			"erpnext_italy.forfettario.validate_company",
+			"erpnext_italy.societa.validate_company",
+		],
 	},
 	"Sales Invoice": {
-		"before_validate": "erpnext_italy.forfettario.sales_invoice_before_validate",
+		"before_validate": [
+			"erpnext_italy.forfettario.sales_invoice_before_validate",
+			"erpnext_italy.vat.sales_invoice_before_validate",
+		],
 		"before_submit": "erpnext_italy.forfettario.sales_invoice_before_submit",
-		# after core's on_submit (erpnext is installed first): RF19 XML replaces core's file
+		# after core's on_submit (erpnext is installed first): our XML replaces core's file
 		"on_submit": "erpnext_italy.einvoice.sales_invoice_on_submit",
 	},
 	"Payment Entry": {
@@ -40,7 +46,7 @@ doc_events = {
 	},
 }
 
-# Sales Invoice "Generate E-Invoice" button: RF19 companies get the forfettario XML
+# Sales Invoice "Generate E-Invoice" button: Italian companies get erpnext_italy.einvoice
 override_whitelisted_methods = {
 	"erpnext.regional.italy.utils.generate_single_invoice": "erpnext_italy.einvoice.generate_single_invoice",
 }

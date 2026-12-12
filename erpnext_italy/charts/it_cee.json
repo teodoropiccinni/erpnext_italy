@@ -43,6 +43,64 @@
 		"rivalsa_account": "41103",
 		"bollo_account": "41502"
 	},
+	"variants": [
+		{
+			"name": "ordinary_vat",
+			"description": "VAT accounts for any regime but the forfettario (RF19)",
+			"when": {"fiscal_regime_not": ["RF19"]},
+			"add": {
+				"12203": {
+					"Erario c/IVA a credito": {"account_number": "1220304", "account_type": "Tax"}
+				},
+				"33006": {
+					"Erario c/IVA a debito": {"account_number": "3300605", "account_type": "Tax"},
+					"Erario c/liquidazione IVA": {"account_number": "3300606"},
+					"Erario c/IVA in scissione dei pagamenti": {"account_number": "3300609", "account_type": "Tax"},
+					"IVA in scissione dei pagamenti a carico dell'ente": {"account_number": "3300610", "account_type": "Tax"}
+				}
+			}
+		},
+		{
+			"name": "capital_company",
+			"description": "Società di capitali: share capital and reserves instead of the owner's accounts, IRES/IRAP instead of the imposta sostitutiva",
+			"when": {"legal_form": ["SRL", "SRLS", "SPA", "SAPA", "SCARL", "CONS", "SE", "SCE"]},
+			"remove": ["21001", "21002", "21003", "51904", "54001", "3300601", "1220301", "41103"],
+			"add": {
+				"1": {
+					"A) Crediti verso soci per versamenti ancora dovuti": {
+						"account_number": "10",
+						"Soci c/sottoscrizioni": {"account_number": "10001"}
+					}
+				},
+				"21": {
+					"Capitale sociale": {"account_number": "21001", "account_type": "Equity"},
+					"Riserva da sovrapprezzo delle quote": {"account_number": "21002", "account_type": "Equity"},
+					"Riserva legale": {"account_number": "21003", "account_type": "Equity"},
+					"Versamenti in conto capitale": {"account_number": "21005", "account_type": "Equity"},
+					"Versamenti in conto futuro aumento di capitale": {"account_number": "21006", "account_type": "Equity"}
+				},
+				"33": {
+					"Debiti verso soci per finanziamenti": {"account_number": "33014"}
+				},
+				"12203": {
+					"Erario c/acconti IRES": {"account_number": "1220305"},
+					"Erario c/acconti IRAP": {"account_number": "1220306"}
+				},
+				"33006": {
+					"Erario c/IRES": {"account_number": "3300607"},
+					"Erario c/IRAP": {"account_number": "3300608"}
+				},
+				"517": {
+					"Compensi amministratori": {"account_number": "51719", "account_type": "Expense Account"},
+					"Contributi previdenziali amministratori": {"account_number": "51720", "account_type": "Expense Account"}
+				},
+				"54": {
+					"IRES": {"account_number": "54003"},
+					"IRAP": {"account_number": "54004"}
+				}
+			}
+		}
+	],
 	"tree": {
 		"Attivo": {
 			"root_type": "Asset",

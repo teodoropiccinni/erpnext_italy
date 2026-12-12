@@ -17,7 +17,44 @@ frappe.ui.form.on("Company", {
 		}
 
 		const rf19 = (frm.doc.fiscal_regime || "").startsWith("RF19");
-		if (!rf19) return;
+		if (!rf19) {
+			if (frm.doc.country === "Italy" && frm.doc.fiscal_regime) {
+				frm.add_custom_button(
+					__("Italian VAT Templates"),
+					() =>
+						frappe
+							.call({
+								method: "erpnext_italy.vat.create_vat_templates",
+								args: { company: frm.doc.name },
+								freeze: true,
+							})
+							.then((r) => {
+								if (!r.message) return;
+								frappe.show_alert({
+									message: __("{0} tax templates created or updated", [r.message.length]),
+									indicator: "green",
+								});
+							}),
+					__("Create")
+				);
+				frm.add_custom_button(
+					__("Ritenuta d'acconto Category"),
+					() =>
+						frappe
+							.call({
+								method: "erpnext_italy.ritenuta.create_withholding_category",
+								args: { company: frm.doc.name },
+								freeze: true,
+							})
+							.then((r) => {
+								if (!r.message) return;
+								frappe.set_route("Form", "Tax Withholding Category", r.message);
+							}),
+					__("Create")
+				);
+			}
+			return;
+		}
 
 		frm.add_custom_button(
 			__("Regime Forfettario Tax Template"),

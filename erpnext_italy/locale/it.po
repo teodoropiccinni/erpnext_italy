@@ -262,3 +262,66 @@ msgstr "Fattura elettronica: righe, cassa previdenziale e bollo sommano {0}, il 
 
 msgid "E-invoice: the invoice number {0} is longer than 20 characters."
 msgstr "Fattura elettronica: il numero di fattura {0} supera i 20 caratteri."
+
+msgid "Company {0} has no VAT accounts {1}: apply the Italian CEE chart of accounts first."
+msgstr "L'azienda {0} non ha i conti IVA {1}: applica prima il piano dei conti CEE italiano."
+
+msgid "Company {0} has no VAT accounts {1}: apply the Italian CEE chart of accounts."
+msgstr "L'azienda {0} non ha i conti IVA {1}: applica il piano dei conti CEE italiano."
+
+msgid "Company {0} is in the regime forfettario: it does not charge VAT."
+msgstr "L'azienda {0} è in regime forfettario: non applica l'IVA."
+
+msgid "Company {0} is in the regime forfettario: it does not withhold tax."
+msgstr "L'azienda {0} è in regime forfettario: non opera ritenute."
+
+msgid "Company {0} has no account {1} (Erario c/ritenute da versare)."
+msgstr "L'azienda {0} non ha il conto {1} (Erario c/ritenute da versare)."
+
+msgid "Company {0} does not use the Italian CEE chart of accounts."
+msgstr "L'azienda {0} non usa il piano dei conti CEE italiano."
+
+msgid "Chart variant {0}: no account {1}"
+msgstr "Variante del piano dei conti {0}: manca il conto {1}"
+
+msgid "The share capital of an SRLS must be between {0} and {1}."
+msgstr "Il capitale sociale di una SRLS deve essere compreso tra {0} e {1}."
+
+msgid "The share capital of an SRL must be at least {0}."
+msgstr "Il capitale sociale di una SRL deve essere almeno {0}."
+
+msgid "The share capital of an SPA or SAPA must be at least {0}."
+msgstr "Il capitale sociale di una SPA o SAPA deve essere almeno {0}."
+
+msgid "Share Capital"
+msgstr "Capitale sociale"
+
+msgid "Fill in {0}: a {1} must show its REA registration on invoices (art. 2250 c.c.) and the e-invoice carries it in IscrizioneREA."
+msgstr "Compila {0}: una {1} deve indicare l'iscrizione al REA nelle fatture (art. 2250 c.c.) e la fattura elettronica la riporta in IscrizioneREA."
+
+msgid "REA Data"
+msgstr "Dati REA"
+
+msgid "Set the Fiscal Regime on Company {0}."
+msgstr "Imposta il regime fiscale dell'azienda {0}."
+
+msgid "Row {0}: item {1} has no VAT and no Natura (Tax Exemption Reason on a 0% tax row)."
+msgstr "Riga {0}: l'articolo {1} non ha IVA né Natura (motivo di esenzione su una riga d'imposta allo 0%)."
+
+msgid "Italian VAT Templates"
+msgstr "Modelli IVA italiani"
+
+msgid "{0} tax templates created or updated"
+msgstr "{0} modelli d'imposta creati o aggiornati"
+
+msgid "Ritenuta d'acconto Category"
+msgstr "Categoria ritenuta d'acconto"
+
+msgid "Select a Company"
+msgstr "Seleziona un'azienda"
+
+msgid "Periodicity"
+msgstr "Periodicità"
+
+msgid "Quarter / Month"
+msgstr "Trimestre / mese"

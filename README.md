@@ -71,6 +71,49 @@ the Latin-1 range the schema accepts. Tested against
 `Schema_del_file_xml_FatturaPA_v1.2.2.xsd` (set `FATTURAPA_XSD` to run
 `tests/test_einvoice.py::test_xsd`). Not covered: signing (`.p7m`) and sending to SDI.
 
+#### Ordinary regime and società di capitali (SRL, SRLS, SPA, ...)
+
+**Chart variants.** `it_cee.json` has a base tree (sole traders, forfettario) and
+`variants`, applied by `apply_chart` from the company's Fiscal Regime and Legal Form:
+
+| Variant | When | Changes |
+|---|---|---|
+| `ordinary_vat` | any regime but RF19 | 1220304 IVA a credito, 3300605 IVA a debito, 3300606 liquidazione IVA, 3300609/3300610 split payment |
+| `capital_company` | SRL, SRLS, SPA, SAPA, SCARL, CONS, SE, SCE | removes the owner's accounts, imposta sostitutiva and rivalsa INPS; adds crediti verso soci, capitale sociale, riserva legale and other reserves, finanziamenti soci, Erario c/IRES and IRAP (and acconti), compensi e contributi amministratori, IRES/IRAP costs |
+
+**Company checks** (`societa.py`): share capital within the legal limits (SRLS
+1-9,999.99, SRL ≥ 1, SPA/SAPA ≥ 50,000); liquidation state defaults to LN; a warning
+while the REA data (office, number, capital, sole member) is missing — it must be on
+invoices (art. 2250 c.c.) and goes in `IscrizioneREA`.
+
+**VAT templates** (`vat.py`, Company → Create → Italian VAT Templates, also run by
+the chart): sales 22% (default), 10%, 5%, 4%; 22% split payment for public
+administrations (two rows on 3300609/3300610: ERPNext v16 keys each item's tax rate
+by account, so two rows on one account overwrite each other); 0% with Natura and law
+reference for art. 10 (N4), exports (N3.1), intra-EU supplies (N3.2), art. 7-ter
+services (N2.1), reverse charge (N6.9), art. 15 (N1). Purchases: recoverable VAT at
+each rate, reverse charge 22% (VAT credit + VAT debit rows).
+
+**Ritenuta d'acconto** (`ritenuta.py`, Company → Create → Ritenuta d'acconto
+Category, also run by the chart): Tax Withholding Category "Ritenuta d'acconto
+professionisti 20%" on the net total, no thresholds, account 3300602 per company.
+Set it on the professional's Supplier; the Purchase Invoice deducts it.
+
+**E-invoice.** `einvoice.py` writes the XML for every Italian company: per-item VAT
+rate and amount, Natura on 0% lines, EsigibilitaIVA (S for split payment, with the
+VAT in the document total and the net as payment), N1 lines for other charges,
+DatiBollo when VAT-free lines (N1, N2, N3.5, N3.6, N4, N5, N7) exceed 77.47, REA.
+
+**Reports** (module ERPNext Italy):
+
+- *Liquidazione periodica IVA*: month or quarter; IVA esigibile (3300605) − IVA
+  detraibile (1220304), ± balance of 3300606 carried over, 1% interest on Q1-Q3,
+  F24 code and due date, minimum 25.82; plus ritenute withheld in the period (F24 1040).
+  Settlement entries (vouchers posting to 3300606) are left out of the period.
+- *Stima imposte IRES e IRAP*: profit before taxes from the GL, IRES 24%, IRAP 3.9% on
+  A − B plus non-deductible items, advances paid, balance and next year's advances.
+  An estimate: no tax adjustments.
+
 #### Piano dei conti CEE
 
 `erpnext_italy/charts/it_cee.json`: Italian chart of accounts following the
