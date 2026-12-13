@@ -32,11 +32,14 @@ doc_events = {
 			"erpnext_italy.societa.validate_company",
 		],
 	},
+	# after core's set_state_code
+	"Address": {"validate": "erpnext_italy.address.set_state_code"},
 	"Sales Invoice": {
 		"before_validate": [
 			"erpnext_italy.forfettario.sales_invoice_before_validate",
 			"erpnext_italy.vat.sales_invoice_before_validate",
 		],
+		"validate": "erpnext_italy.payment.sales_invoice_validate",
 		"before_submit": "erpnext_italy.forfettario.sales_invoice_before_submit",
 		# after core's on_submit (erpnext is installed first): our XML replaces core's file
 		"on_submit": "erpnext_italy.einvoice.sales_invoice_on_submit",

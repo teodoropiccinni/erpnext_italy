@@ -28,6 +28,17 @@ what core lacks and changes core behaviour only through `regional_overrides`:
 - `after_install` / `after_migrate`: re-run core's Italian custom-field setup when an
   Italian company exists
 
+#### Every Italian company
+
+- **IBAN on the e-invoice**: payment rows of a Sales Invoice paid by bank transfer
+  (Mode of Payment code MP05) get the company's default Bank Account when empty. A
+  chosen account is kept, unless it belongs to another company. Not on credit notes.
+- **Province**: Address fills the State Code for the Italian names core does not know
+  (Torino, Padova, Genova, Mantova, Livorno, Bolzano, ...).
+- **Invoice numbers per company**: use ERPNext's `.ABBR.` in the series, e.g.
+  `FT-.ABBR.-.YYYY.-.####`. Same format for every company, one counter each. The
+  e-invoice number allows 20 characters, so keep the prefix and the abbreviation short.
+
 #### Regime forfettario (RF19)
 
 Company → section **Regime Forfettario** (shown when Fiscal Regime is RF19):
