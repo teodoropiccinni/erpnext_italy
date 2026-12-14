@@ -55,6 +55,7 @@ doc_events = {
 		"on_submit": "erpnext_italy.einvoice.sales_invoice_on_submit",
 		"before_cancel": "erpnext_italy.sdi.sales_invoice_before_cancel",
 	},
+	"Quotation": {"before_validate": "erpnext_italy.forfettario.quotation_before_validate"},
 	"Payment Entry": {
 		"before_submit": "erpnext_italy.forfettario.payment_entry_before_submit",
 	},

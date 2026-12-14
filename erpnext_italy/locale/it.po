@@ -745,3 +745,9 @@ msgstr "Nessun intermediario configurato."
 
 msgid "Add Intermediary"
 msgstr "Aggiungi intermediario"
+
+msgid "Apply Rivalsa and Stamp Duty on Quotations"
+msgstr "Applica rivalsa e bollo sui preventivi"
+
+msgid "Quotations get the same rivalsa, 0% VAT and stamp duty rows as the invoices."
+msgstr "I preventivi ricevono le stesse righe di rivalsa, IVA 0% e bollo delle fatture."

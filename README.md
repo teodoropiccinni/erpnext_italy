@@ -122,7 +122,9 @@ Company → section **Regime Forfettario** (shown when Fiscal Regime is RF19):
 (rivalsa row + 0% VAT row with Natura and law reference). On each Sales Invoice of
 an RF19 company the app adds those rows when missing, refuses VAT, adds the stamp
 duty row above the threshold (removes it below), appends the legal wording to the
-terms. Revenue is on a cash basis (art. 1, c. 64): submitting an invoice or a
+terms. Quotations get the same rows when *Apply Rivalsa and Stamp Duty on Quotations* is on
+(Company → Regime Forfettario; desk and `PUT /api/v2/document/Company/<name>`,
+field `forfettario_on_quotations`). Revenue is on a cash basis (art. 1, c. 64): submitting an invoice or a
 customer Payment Entry warns when the fees *collected* in the year (customer
 payments, not invoices) would pass the limit or 100,000.
 Natura sub-codes (N2.1, N2.2, N3.x, N6.x) are added to core's Tax Exemption Reason.

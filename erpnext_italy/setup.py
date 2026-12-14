@@ -261,6 +261,15 @@ def get_custom_fields():
 				depends_on=BOLLO,
 				mandatory_depends_on=BOLLO,
 			),
+			dict(
+				fieldname="forfettario_on_quotations",
+				label="Apply Rivalsa and Stamp Duty on Quotations",
+				fieldtype="Check",
+				insert_after="bollo_account",
+				default="1",
+				depends_on=RF19,
+				description="Quotations get the same rivalsa, 0% VAT and stamp duty rows as the invoices.",
+			),
 		],
 		"Sales Invoice": [
 			# set by Import Sales Invoice: the invoice was issued outside ERPNext

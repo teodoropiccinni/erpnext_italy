@@ -6,7 +6,8 @@ Charges Template from it.
 
 Sales Invoice of an RF19 company (before_validate): adds the rivalsa row and
 the 0% VAT row with the Natura, adds or removes the stamp duty row, and puts
-the legal wording in the terms. before_submit warns when the year's revenue
+the legal wording in the terms. A Quotation gets the same rows when the
+company enables "Apply Rivalsa and Stamp Duty on Quotations". before_submit warns when the year's revenue
 goes over the limit.
 """
 
@@ -289,6 +290,17 @@ def sales_invoice_before_validate(doc, method=None):
 		return
 	settings = get_settings(doc.company)
 	if not settings:
+		return
+
+	ensure_tax_rows(doc, settings)
+	apply_bollo(doc, settings)
+	add_invoice_note(doc, settings)
+
+
+def quotation_before_validate(doc, method=None):
+	"""The rows of the invoice, so the quotation shows what the customer will pay."""
+	settings = get_settings(doc.company)
+	if not (settings and settings.get("forfettario_on_quotations")):
 		return
 
 	ensure_tax_rows(doc, settings)

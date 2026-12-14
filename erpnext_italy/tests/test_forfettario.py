@@ -1,3 +1,4 @@
+import frappe
 from frappe.tests import UnitTestCase
 
 from erpnext_italy import constants as c
@@ -51,3 +52,25 @@ class TestForfettarioRules(UnitTestCase):
 		for value in c.CASSA_TYPES:
 			self.assertRegex(code(value), r"^TC\d\d$")
 		self.assertLessEqual(len(c.FORFETTARIO_LAW_REFERENCE), 100)
+
+
+class TestQuotation(UnitTestCase):
+	def test_quotation_follows_the_company_option(self):
+		from unittest.mock import patch
+
+		from erpnext_italy import forfettario as f
+
+		calls = []
+		for name in ("ensure_tax_rows", "apply_bollo", "add_invoice_note"):
+			patch.object(f, name, lambda doc, settings, name=name: calls.append(name)).start()
+		self.addCleanup(patch.stopall)
+		doc = frappe._dict(company="X")
+		for settings, expected in (
+			(None, []),
+			(frappe._dict(forfettario_on_quotations=0), []),
+			(frappe._dict(forfettario_on_quotations=1), ["ensure_tax_rows", "apply_bollo", "add_invoice_note"]),
+		):
+			calls.clear()
+			with patch.object(f, "get_settings", return_value=settings):
+				f.quotation_before_validate(doc)
+			self.assertEqual(calls, expected)
