@@ -22,6 +22,16 @@ def get_custom_fields():
 				insert_after="vat_collectability",
 				print_hide=1,
 			),
+			dict(
+				fieldname="separate_credit_note_series",
+				label="Separate Numbering for Credit Notes",
+				fieldtype="Check",
+				default="1",
+				insert_after="legal_form",
+				print_hide=1,
+				description="Credit notes take their own series (NC- for customers, NCA- for suppliers). "
+				"When off, they take the next invoice number.",
+			),
 			# ----- Regime forfettario (shown only for RF19) -----
 			dict(
 				fieldname="sb_forfettario",

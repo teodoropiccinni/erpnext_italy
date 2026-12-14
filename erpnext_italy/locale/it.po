@@ -325,3 +325,9 @@ msgstr "Periodicità"
 
 msgid "Quarter / Month"
 msgstr "Trimestre / mese"
+
+msgid "Separate Numbering for Credit Notes"
+msgstr "Numerazione separata per le note di credito"
+
+msgid "Credit notes take their own series (NC- for customers, NCA- for suppliers). When off, they take the next invoice number."
+msgstr "Le note di credito usano una serie propria (NC- per i clienti, NCA- per i fornitori). Se disattivato, prendono il numero successivo delle fatture."

@@ -38,6 +38,9 @@ what core lacks and changes core behaviour only through `regional_overrides`:
 - **Invoice numbers per company**: use ERPNext's `.ABBR.` in the series, e.g.
   `FT-.ABBR.-.YYYY.-.####`. Same format for every company, one counter each. The
   e-invoice number allows 20 characters, so keep the prefix and the abbreviation short.
+- **Credit note numbers**: with Company → *Separate Numbering for Credit Notes* (on by
+  default) returns take the first series starting with `NC-` (sales) or `NCA-`
+  (purchases), or core's `-RET-` series. When off they follow the invoice series.
 
 #### Regime forfettario (RF19)
 

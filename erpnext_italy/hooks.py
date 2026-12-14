@@ -34,7 +34,9 @@ doc_events = {
 	},
 	# after core's set_state_code
 	"Address": {"validate": "erpnext_italy.address.set_state_code"},
+	"Purchase Invoice": {"before_insert": "erpnext_italy.numbering.invoice_before_insert"},
 	"Sales Invoice": {
+		"before_insert": "erpnext_italy.numbering.invoice_before_insert",
 		"before_validate": [
 			"erpnext_italy.forfettario.sales_invoice_before_validate",
 			"erpnext_italy.vat.sales_invoice_before_validate",

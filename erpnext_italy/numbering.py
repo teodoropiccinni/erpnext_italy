@@ -1,0 +1,34 @@
+"""Separate numbering for credit notes (Company switch "Separate Numbering for Credit Notes").
+
+When the switch is on, a return of a Sales or Purchase Invoice is named with the
+credit note series of its doctype instead of the invoice series. The series is looked
+up in the doctype's own options, so it can be changed in Document Naming Settings:
+the first one starting with NC- (sales) or NCA- (purchases), else core's "-RET-" one.
+"""
+
+import frappe
+from frappe.utils import cint
+
+from erpnext_italy.einvoice import is_italian
+
+CREDIT_NOTE_PREFIX = {"Sales Invoice": "NC-", "Purchase Invoice": "NCA-"}
+CORE_RETURN_MARK = "-RET-"
+
+
+def credit_note_series(doctype: str, options) -> str | None:
+	options = [option.strip() for option in options or [] if option and option.strip()]
+	prefix = CREDIT_NOTE_PREFIX[doctype]
+	return next((o for o in options if o.startswith(prefix)), None) or next(
+		(o for o in options if CORE_RETURN_MARK in o), None
+	)
+
+
+def invoice_before_insert(doc, method=None):
+	"""before_insert: the last event before the document gets its number."""
+	# an amended document keeps the number of the original
+	if not cint(doc.get("is_return")) or doc.get("amended_from") or not is_italian(doc.company):
+		return
+	if not cint(frappe.get_cached_value("Company", doc.company, "separate_credit_note_series")):
+		return
+	if series := credit_note_series(doc.doctype, doc.meta.get_naming_series_options()):
+		doc.naming_series = series
