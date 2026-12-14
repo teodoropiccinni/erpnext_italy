@@ -767,6 +767,10 @@ def sales_invoice_on_submit(doc, method=None):
 	"""Runs after core's on_submit (erpnext is installed first) and replaces its XML."""
 	if doc.get("is_opening") == "Yes" or not is_italian(doc.company):
 		return
+	if doc.get("original_e_invoice"):
+		from erpnext_italy.sales_import import discard_new_e_invoice
+
+		return discard_new_e_invoice(doc)
 	attach(doc)
 
 
@@ -779,4 +783,6 @@ def generate_single_invoice(docname: str):
 		from erpnext.regional.italy.utils import generate_single_invoice as core_generate
 
 		return core_generate(docname)
+	if doc.get("original_e_invoice"):
+		frappe.throw(_("Invoice {0} was already issued: its original e-invoice is attached.").format(doc.name))
 	return attach(doc).file_url

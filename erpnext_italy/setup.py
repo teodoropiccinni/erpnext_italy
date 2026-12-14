@@ -32,6 +32,25 @@ def get_custom_fields():
 				description="Credit notes take their own series (NC- for customers, NCA- for suppliers). "
 				"When off, they take the next invoice number.",
 			),
+			dict(
+				fieldname="sales_invoice_series",
+				label="Sales Invoice Series (temporary)",
+				fieldtype="Data",
+				insert_after="separate_credit_note_series",
+				print_hide=1,
+				description="To finish a year with the numbers used before ERPNext, e.g. 'FPR .#./26' for FPR 8/26. "
+				"Empty: the series of the Sales Invoice.",
+			),
+			dict(
+				fieldname="sales_invoice_series_until",
+				label="Use It Until",
+				fieldtype="Date",
+				insert_after="sales_invoice_series",
+				depends_on="sales_invoice_series",
+				mandatory_depends_on="sales_invoice_series",
+				print_hide=1,
+				description="Last posting date with this series.",
+			),
 			# ----- Regime forfettario (shown only for RF19) -----
 			dict(
 				fieldname="sb_forfettario",
@@ -217,6 +236,30 @@ def get_custom_fields():
 				insert_after="bollo_charged_to_customer",
 				depends_on=BOLLO,
 				mandatory_depends_on=BOLLO,
+			),
+		],
+		"Sales Invoice": [
+			# set by Import Sales Invoice: the invoice was issued outside ERPNext
+			dict(
+				fieldname="original_e_invoice",
+				label="Imported E-Invoice",
+				fieldtype="Data",
+				insert_after="type_of_document",
+				read_only=1,
+				no_copy=1,
+				print_hide=1,
+				depends_on="original_e_invoice",
+				description="Already issued outside ERPNext: the original XML is attached and no new one is created.",
+			),
+			dict(
+				fieldname="original_e_invoice_total",
+				label="Imported E-Invoice Total",
+				fieldtype="Currency",
+				insert_after="original_e_invoice",
+				read_only=1,
+				no_copy=1,
+				print_hide=1,
+				depends_on="original_e_invoice",
 			),
 		],
 	}

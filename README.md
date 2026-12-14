@@ -50,6 +50,15 @@ address gets its province; a comment on the draft and on the import warns when t
 invoice total differs from the XML. The signature is not verified (SDI already did).
 Files with several invoices in one XML (lotti) are not split: check the totals.
 
+**Import Sales Invoice** (DocType): drafts from the XML of invoices already issued with
+another tool, for RF19 companies. The invoice keeps its number (document name), date and
+customer (found by tax ID, or created); rivalsa and stamp duty, also when they are plain
+lines, go to their accounts. The original XML is attached; on submit no new e-invoice is
+kept, and the total must equal the original's. Not handled: credit notes, invoices with VAT.
+
+**Sales Invoice Series (temporary)** on Company: finish a year with the old numbers, e.g.
+`FPR .#./26` until 31/12. Set the counter (`FPR `) to the last number issued before.
+
 #### Regime forfettario (RF19)
 
 Company → section **Regime Forfettario** (shown when Fiscal Regime is RF19):

@@ -1,0 +1,138 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:Import vendite {YYYY}-{MM}-{DD} {##}",
+ "creation": "2026-12-14 12:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "item_code",
+  "cb1",
+  "customer_group",
+  "territory",
+  "sb_files",
+  "xml_file",
+  "sb_results",
+  "status",
+  "results"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item_code",
+   "label": "Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Used for every fee line: it decides the income account, so the ATECO activity. Import the invoices of each activity separately, or change the item on the drafts."
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer_group",
+   "label": "Customer Group",
+   "fieldtype": "Link",
+   "options": "Customer Group",
+   "reqd": 1,
+   "description": "For the customers created by the import."
+  },
+  {
+   "fieldname": "territory",
+   "label": "Territory",
+   "fieldtype": "Link",
+   "options": "Territory",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_files",
+   "label": "E-Invoice Files",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "xml_file",
+   "label": "E-Invoice File",
+   "fieldtype": "Attach",
+   "description": "One .xml or .xml.p7m, or a .zip of them. More files can be added from the attachments in the sidebar."
+  },
+  {
+   "fieldname": "sb_results",
+   "label": "Results",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "results",
+   "label": "Results",
+   "fieldtype": "Text Editor",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-14 12:00:00",
+ "modified_by": "Administrator",
+ "module": "ERPNext Italy",
+ "name": "Import Sales Invoice",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

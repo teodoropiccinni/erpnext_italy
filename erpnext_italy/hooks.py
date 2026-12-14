@@ -42,7 +42,10 @@ doc_events = {
 			"erpnext_italy.vat.sales_invoice_before_validate",
 		],
 		"validate": "erpnext_italy.payment.sales_invoice_validate",
-		"before_submit": "erpnext_italy.forfettario.sales_invoice_before_submit",
+		"before_submit": [
+			"erpnext_italy.sales_import.sales_invoice_before_submit",
+			"erpnext_italy.forfettario.sales_invoice_before_submit",
+		],
 		# after core's on_submit (erpnext is installed first): our XML replaces core's file
 		"on_submit": "erpnext_italy.einvoice.sales_invoice_on_submit",
 	},

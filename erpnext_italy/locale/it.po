@@ -340,3 +340,45 @@ msgstr "Da controllare prima di confermare: il totale della fattura è {0}, quel
 
 msgid "Attach the e-invoice file (.xml, .xml.p7m or a .zip of them) and save first."
 msgstr "Allega prima il file della fattura elettronica (.xml, .xml.p7m o uno .zip che li contiene) e salva."
+
+msgid "Import Sales Invoice"
+msgstr "Importa fatture di vendita"
+
+msgid "Import Invoices"
+msgstr "Importa fatture"
+
+msgid "Imported E-Invoice"
+msgstr "Fattura elettronica importata"
+
+msgid "Imported E-Invoice Total"
+msgstr "Totale fattura elettronica importata"
+
+msgid "Sales Invoice Series (temporary)"
+msgstr "Serie fatture di vendita (temporanea)"
+
+msgid "Use It Until"
+msgstr "Da usare fino al"
+
+msgid "The invoice total is {0}, the original e-invoice is {1}."
+msgstr "Il totale della fattura è {0}, quello della fattura elettronica originale è {1}."
+
+msgid "Invoice {0} already exists (company {1})."
+msgstr "La fattura {0} esiste già (azienda {1})."
+
+msgid "The seller of this invoice is {0}, not {1}."
+msgstr "Il cedente di questa fattura è {0}, non {1}."
+
+msgid "Document type {0} is not handled: enter it by hand."
+msgstr "Il tipo documento {0} non è gestito: inseriscilo a mano."
+
+msgid "Invoice {0} was already issued: its original e-invoice is attached."
+msgstr "La fattura {0} è già stata emessa: la fattura elettronica originale è allegata."
+
+msgid "Attach the e-invoice files (.xml, .xml.p7m or .zip) and save first."
+msgstr "Allega prima i file delle fatture elettroniche (.xml, .xml.p7m o .zip) e salva."
+
+msgid "{0} of {1} imported"
+msgstr "{0} di {1} importate"
+
+msgid "Not an e-invoice."
+msgstr "Non è una fattura elettronica."
