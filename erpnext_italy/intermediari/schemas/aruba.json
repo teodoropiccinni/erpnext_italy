@@ -1,0 +1,323 @@
+{
+ "openapi": "3.0.4",
+ "info": {
+  "title": "Aruba Fatturazione Elettronica, operations used by erpnext_italy",
+  "version": "1.25.0",
+  "description": "Written from https://fatturazioneelettronica.aruba.it/apidoc/docs.html (1.25.0, 22/10/2026): Aruba publishes no OpenAPI file. The x- keys are ours."
+ },
+ "x-servers": {
+  "Production": {
+   "auth": "https://auth.fatturazioneelettronica.aruba.it",
+   "api": "https://ws.fatturazioneelettronica.aruba.it"
+  },
+  "Demo": {
+   "auth": "https://demoauth.fatturazioneelettronica.aruba.it",
+   "api": "https://demows.fatturazioneelettronica.aruba.it"
+  }
+ },
+ "x-sign-in-interval": 60,
+ "x-rate-limits": {
+  "upload": 30,
+  "sent": 12,
+  "received": 12
+ },
+ "paths": {
+  "/auth/signin": {
+   "post": {
+    "operationId": "signin",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "x-server": "auth",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "grant_type",
+         "username",
+         "password"
+        ],
+        "properties": {
+         "grant_type": {
+          "type": "string"
+         },
+         "username": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/userInfo": {
+   "get": {
+    "operationId": "userInfo",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "x-server": "auth"
+   }
+  },
+  "/services/invoice/upload": {
+   "post": {
+    "operationId": "uploadInvoice",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "x-sends": true,
+    "x-rate-group": "upload",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "dataFile"
+        ],
+        "properties": {
+         "dataFile": {
+          "type": "string"
+         },
+         "credential": {
+          "type": "string"
+         },
+         "domain": {
+          "type": "string"
+         },
+         "senderPIVA": {
+          "type": "string"
+         },
+         "skipExtraSchema": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/services/invoice/out/findByUsername": {
+   "get": {
+    "operationId": "findSent",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "startDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "endDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "countrySender",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "vatcodeSender",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "x-rate-group": "sent"
+   }
+  },
+  "/services/invoice/out/getByFilename": {
+   "get": {
+    "operationId": "getSentByFilename",
+    "parameters": [
+     {
+      "name": "filename",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "includePdf",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "includeFile",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "x-rate-group": "sent"
+   }
+  },
+  "/services/invoice/in/findByUsername": {
+   "get": {
+    "operationId": "findReceived",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "startDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "endDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "countryReceiver",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "vatcodeReceiver",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "x-rate-group": "received"
+   }
+  },
+  "/services/invoice/in/getInvoiceWithUnsignedFile": {
+   "get": {
+    "operationId": "getReceivedUnsigned",
+    "parameters": [
+     {
+      "name": "filename",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "includeFile",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "x-rate-group": "received"
+   }
+  }
+ }
+}

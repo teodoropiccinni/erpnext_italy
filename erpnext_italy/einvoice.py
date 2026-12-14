@@ -32,7 +32,7 @@ Regime forfettario (RF19):
 - credit notes (TD04): amounts written as positive numbers.
 
 The XML is built with ElementTree, in the element order of the XSD
-(Schema_del_file_xml_FatturaPA_v1.2.2.xsd), and text is reduced to the
+(see erpnext_italy.fatturapa), and text is reduced to the
 Latin-1 range the schema allows.
 """
 
@@ -658,7 +658,7 @@ def collect(doc, progressive_number: str) -> dict:
 		progressive=cstr(progressive_number),
 		recipient_code=recipient,
 		recipient_pec=pec,
-		transmitter=dict(country=seller_country, code=cstr(company.fiscal_code).strip().upper()),
+		transmitter=_transmitter(company, seller_country),
 		seller=dict(
 			vat_country=seller_country,
 			vat_code=strip_country(company.tax_id, seller_country),
@@ -686,6 +686,15 @@ def collect(doc, progressive_number: str) -> dict:
 		summary=summary,
 		payment=None if doc.get("is_return") else _payment(doc, sign),
 	)
+
+
+def _transmitter(company, country: str) -> dict:
+	"""The intermediary that sends the file, when it asks for its own code."""
+	from erpnext_italy.sdi import transmitter
+
+	if code_ := transmitter(company.name):
+		return dict(country=ITALY, code=code_)
+	return dict(country=country, code=cstr(company.fiscal_code).strip().upper())
 
 
 def _payment(doc, sign: int) -> dict | None:
@@ -730,6 +739,9 @@ def attach(doc):
 
 	from erpnext.regional.italy.utils import get_e_invoice_attachments, get_progressive_name_and_number
 
+	from erpnext_italy.fatturapa import FatturaPA
+
+	fattura = FatturaPA.for_date()
 	if not doc.get("company_tax_id"):
 		doc.company_tax_id = frappe.get_cached_value("Company", doc.company, "tax_id")
 
@@ -737,14 +749,16 @@ def attach(doc):
 	if existing:
 		file = frappe.get_doc("File", existing[0].name)
 		progressive_number = file.file_name.removesuffix(".xml").split("_", 1)[1]
-		content = render(collect(doc, progressive_number))
+		content = fattura.render(collect(doc, progressive_number))
+		warn_invalid(fattura, content)
 		with open(file.get_full_path(), "wb") as f:
 			f.write(content)
 		file.db_set(dict(file_size=len(content), content_hash=get_content_hash(content)))
 		return file
 
 	progressive_name, progressive_number = get_progressive_name_and_number(doc)
-	content = render(collect(doc, progressive_number))
+	content = fattura.render(collect(doc, progressive_number))
+	warn_invalid(fattura, content)
 	file = frappe.get_doc(
 		dict(
 			doctype="File",
@@ -757,6 +771,16 @@ def attach(doc):
 	)
 	file.save()
 	return file
+
+
+def warn_invalid(fattura, content: bytes):
+	"""A warning only: the invoice is valid in ERPNext, and sending checks it again."""
+	if errors := fattura.errors(content):
+		frappe.msgprint(
+			"<br>".join(frappe.utils.escape_html(e) for e in errors[:10]),
+			title=_("The e-invoice does not respect the format {0}:").format(fattura.version),
+			indicator="orange",
+		)
 
 
 def is_italian(company: str) -> bool:
@@ -785,4 +809,8 @@ def generate_single_invoice(docname: str):
 		return core_generate(docname)
 	if doc.get("original_e_invoice"):
 		frappe.throw(_("Invoice {0} was already issued: its original e-invoice is attached.").format(doc.name))
+	from erpnext_italy.sdi import issued_record
+
+	if issued_record(doc.name):
+		frappe.throw(_("Invoice {0} was already sent to SDI.").format(doc.name))
 	return attach(doc).file_url

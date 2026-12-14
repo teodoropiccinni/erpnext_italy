@@ -1,0 +1,251 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-12-14 20:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "direction",
+  "status",
+  "company",
+  "reference_doctype",
+  "reference_name",
+  "cb1",
+  "party_name",
+  "party_tax_id",
+  "invoice_number",
+  "invoice_date",
+  "invoice_total",
+  "sb_message",
+  "message",
+  "xml_file",
+  "sb_provider",
+  "provider",
+  "environment",
+  "spec_version",
+  "sent_on",
+  "sent_by",
+  "cb2",
+  "sdi_id",
+  "provider_file_name",
+  "provider_id",
+  "last_check",
+  "file_key"
+ ],
+ "fields": [
+  {
+   "fieldname": "direction",
+   "label": "Direction",
+   "fieldtype": "Select",
+   "options": "Outgoing\nIncoming",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Select",
+   "options": "Sending\nTo Verify\nTaken Over\nProcessing Error\nSent to SDI\nRejected by SDI\nNot Delivered\nUndeliverable\nDelivered\nAccepted\nRefused by Customer\nDeadline Passed\nReceived",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "label": "Document Type",
+   "fieldtype": "Link",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "label": "Document",
+   "fieldtype": "Dynamic Link",
+   "options": "reference_doctype",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "party_name",
+   "label": "Party",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "party_tax_id",
+   "label": "Party Tax ID",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_number",
+   "label": "Invoice Number",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "invoice_date",
+   "label": "Invoice Date",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "invoice_total",
+   "label": "Invoice Total",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_message",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "message",
+   "label": "Message",
+   "fieldtype": "Small Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xml_file",
+   "label": "File",
+   "fieldtype": "Attach",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_provider",
+   "label": "Provider",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "provider",
+   "label": "Provider",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "environment",
+   "label": "Environment",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "spec_version",
+   "label": "FatturaPA Version",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sent_on",
+   "label": "Sent On",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sent_by",
+   "label": "Sent By",
+   "fieldtype": "Link",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sdi_id",
+   "label": "SDI Identifier",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider_file_name",
+   "label": "Provider File Name",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider_id",
+   "label": "Provider Identifier",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_check",
+   "label": "Last Check",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "unique": 1,
+   "no_copy": 1,
+   "length": 255
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-14 20:00:00",
+ "modified_by": "Administrator",
+ "module": "ERPNext Italy",
+ "name": "Fattura SDI",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "title_field": "party_name",
+ "in_create": 1
+}

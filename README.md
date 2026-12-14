@@ -51,6 +51,32 @@ address gets its province; a comment on the draft and on the import warns when t
 invoice total differs from the XML. The signature is not verified (SDI already did).
 Files with several invoices in one XML (lotti) are not split: check the totals.
 
+**SDI intermediaries** (`erpnext_italy.sdi`): one *Intermediario FatturaPA* per company holds
+provider, environment and credentials; every file sent or received is a *Fattura SDI*.
+
+- **Sending**: button *SDI → Send to SDI* on a submitted Sales Invoice, never automatic. The
+  attempt is saved before the call; after an unclear answer (`To Verify`) the invoice cannot
+  be sent again until the provider says it does not have it. An invoice sent in Production
+  cannot be cancelled, unless SDI or the provider rejected it.
+- **Receiving**: *Download → Received Invoices* only fills *Fattura SDI*, linking the invoices
+  ERPNext already has (supplier tax ID, number, date). *Create Purchase Invoice* makes a
+  draft through Import Supplier Invoice; *Create Sales Invoice* does it for invoices sent
+  with the provider's own panel (Aruba only).
+- *Update Automatically*: status every hour; every night the new invoices, received and (Aruba) sent.
+- Report *Riconciliazione fatture SDI*: downloaded invoices against ERPNext, both ways: in both,
+  to check (other date or total), only on SDI, only in ERPNext.
+
+| Class | Role |
+|---|---|
+| `intermediari.IntermediariFatturaPA` | abstract: sign-in, requests checked against the API schema of the provider (`intermediari/schemas/*.json`), limits, errors |
+| `intermediari.aruba.Aruba` | Aruba, written from docs 1.25.0. Premium accounts, or basic ones with a delegation |
+| `intermediari.arxivar.Arxivar` | Arxivar IX-FE, API v3.1 (v1 is deprecated). Never tried with a real account: the `Bearer ` prefix of `X-Authorization` is an assumption |
+| `fatturapa.FatturaPA` | abstract: format version, official XSD, validation. `FatturaPA.for_date()` gives the one in force on the day of sending |
+| `fatturapa.FatturaPA191` | specifications 1.9.1 (XSD 1.2.3), until 10/01/2027 |
+| `fatturapa.FatturaPA110` | specifications 1.10 (XSD 1.2.4), from 11/01/2027: adds RF21, same elements and SDI error codes |
+
+To add a provider or a version: a subclass and its schema file.
+
 **Import Sales Invoice** (DocType): drafts from the XML of invoices already issued with
 another tool, for RF19 companies. The invoice keeps its number (document name), date and
 customer (found by tax ID, or created); rivalsa and stamp duty, also when they are plain
@@ -100,8 +126,7 @@ right after it (same `IT<P.IVA>_<progressivo>.xml` name and number), and the
 
 The XML is built with ElementTree in the XSD element order and text is reduced to
 the Latin-1 range the schema accepts. Tested against
-`Schema_del_file_xml_FatturaPA_v1.2.2.xsd` (set `FATTURAPA_XSD` to run
-`tests/test_einvoice.py::test_xsd`). Not covered: signing (`.p7m`) and sending to SDI.
+the official XSD of both versions. Signing is left to the intermediary.
 
 #### Ordinary regime and società di capitali (SRL, SRLS, SPA, ...)
 

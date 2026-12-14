@@ -1,0 +1,239 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:company",
+ "creation": "2026-12-14 20:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "tax_id",
+  "enabled",
+  "cb1",
+  "provider",
+  "environment",
+  "sb_login",
+  "username",
+  "password",
+  "cb2",
+  "aoo_uid",
+  "uo_uid",
+  "sb_sync",
+  "auto_sync",
+  "sync_from",
+  "cb3",
+  "last_sync",
+  "last_error",
+  "sb_purchase",
+  "item_code",
+  "supplier_group",
+  "cb4",
+  "tax_account",
+  "buying_price_list",
+  "reception_subscription",
+  "transmission_subscription"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "tax_id",
+   "label": "Tax ID",
+   "fieldtype": "Data",
+   "fetch_from": "company.tax_id",
+   "read_only": 1
+  },
+  {
+   "fieldname": "enabled",
+   "label": "Enabled",
+   "fieldtype": "Check",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "provider",
+   "label": "Provider",
+   "fieldtype": "Select",
+   "options": "Aruba\nArxivar IX-FE",
+   "default": "Aruba",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "environment",
+   "label": "Environment",
+   "fieldtype": "Select",
+   "options": "Demo\nProduction",
+   "default": "Demo",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Production sends real invoices to SDI. Aruba's Demo needs its own credentials."
+  },
+  {
+   "fieldname": "sb_login",
+   "label": "Credentials",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "username",
+   "label": "Username",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "password",
+   "label": "Password",
+   "fieldtype": "Password",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "aoo_uid",
+   "label": "AOO Identifier",
+   "fieldtype": "Data",
+   "depends_on": "eval:doc.provider=='Arxivar IX-FE'",
+   "mandatory_depends_on": "eval:doc.provider=='Arxivar IX-FE'"
+  },
+  {
+   "fieldname": "uo_uid",
+   "label": "UO Identifier",
+   "fieldtype": "Data",
+   "depends_on": "eval:doc.provider=='Arxivar IX-FE'",
+   "mandatory_depends_on": "eval:doc.provider=='Arxivar IX-FE'"
+  },
+  {
+   "fieldname": "sb_sync",
+   "label": "Synchronization",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "auto_sync",
+   "label": "Update Automatically",
+   "fieldtype": "Check",
+   "default": "0",
+   "description": "Every hour the status of the sent invoices, every night the new invoices on SDI. Invoices are never sent automatically."
+  },
+  {
+   "fieldname": "sync_from",
+   "label": "Download Invoices From",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "description": "Invoices that reached the provider before this day are not downloaded."
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_sync",
+   "label": "Last Download",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_error",
+   "label": "Last Error",
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_purchase",
+   "label": "Purchase Invoice Drafts",
+   "fieldtype": "Section Break",
+   "description": "Used by Create Purchase Invoice on a received invoice."
+  },
+  {
+   "fieldname": "item_code",
+   "label": "Item",
+   "fieldtype": "Link",
+   "options": "Item"
+  },
+  {
+   "fieldname": "supplier_group",
+   "label": "Supplier Group",
+   "fieldtype": "Link",
+   "options": "Supplier Group"
+  },
+  {
+   "fieldname": "cb4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_account",
+   "label": "VAT Account",
+   "fieldtype": "Link",
+   "options": "Account"
+  },
+  {
+   "fieldname": "buying_price_list",
+   "label": "Buying Price List",
+   "fieldtype": "Link",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "reception_subscription",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "transmission_subscription",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "no_copy": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-14 20:00:00",
+ "modified_by": "Administrator",
+ "module": "ERPNext Italy",
+ "name": "Intermediario FatturaPA",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

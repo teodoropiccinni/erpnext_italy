@@ -1,0 +1,2073 @@
+{
+ "openapi": "3.0.4",
+ "info": {
+  "title": "Arxivar IX-FE, operations used by erpnext_italy",
+  "version": "3.1",
+  "description": "Extract of the official https://ixapi.arxivar.it/Invoice/swagger/v3.1/swagger.json and /Auth/swagger/v1/swagger.json, 2026-12-14. The x- keys are ours."
+ },
+ "x-servers": {
+  "Production": {
+   "api": "https://ixapi.arxivar.it/Invoice",
+   "auth": "https://ixapi.arxivar.it/Auth"
+  },
+  "Demo": {
+   "api": "https://ixapidemo.arxivar.it/Invoice",
+   "auth": "https://ixapidemo.arxivar.it/Auth"
+  }
+ },
+ "paths": {
+  "/api/v3.1/reception/download/aoos/{aooUID}/uos/{uoUID}/invoices/{invoiceUID}/unwrap-file": {
+   "get": {
+    "tags": [
+     "Reception Invoices Download"
+    ],
+    "summary": "Return the invoice file uwrapped",
+    "operationId": "GetReceptionInvoiceFileUnwrapped",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "invoiceUID",
+      "in": "path",
+      "description": "Invoice unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v3.1/reception/notifications/aoos/{aooUID}/uos/{uoUID}/subscriptions/{subscriptionUID}/notifications": {
+   "get": {
+    "tags": [
+     "Reception Invoices Notifications"
+    ],
+    "summary": "Retrieve the next notifications.",
+    "operationId": "GetReceptionNotifications",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "subscriptionUID",
+      "in": "path",
+      "description": "Subscription unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "take",
+      "in": "query",
+      "description": "the number of notification to retrieve (optional, default 100)",
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NotifichePassivoResponseV31"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v3.1/reception/notifications/aoos/{aooUID}/uos/{uoUID}/subscriptions": {
+   "post": {
+    "tags": [
+     "Reception Invoices Notifications"
+    ],
+    "summary": "Create a Subscription",
+    "operationId": "ReceptionSubscribe",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "description": "",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubscribeRequestPassivoV31"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubscribeResponseV31Passivo"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v3.1/reception/notifications/aoos/{aooUID}/uos/{uoUID}/subscriptions/{subscriptionUID}/acks/{ackUID}": {
+   "post": {
+    "tags": [
+     "Reception Invoices Notifications"
+    ],
+    "summary": "Set the acknowledge to confirm to proceed",
+    "operationId": "ReceptionSubscriptionAck",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "subscriptionUID",
+      "in": "path",
+      "description": "Subscription unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ackUID",
+      "in": "path",
+      "description": "Ack unique identifie",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v3.1/transmission/notifications/aoos/{aooUID}/uos/{uoUID}/subscriptions/{subscriptionUID}/notifications": {
+   "get": {
+    "tags": [
+     "Transmission Invoices Notifications"
+    ],
+    "summary": "Retrieve the next notifications",
+    "operationId": "GetTransmissionNotifications",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "subscriptionUID",
+      "in": "path",
+      "description": "Subscription unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "take",
+      "in": "query",
+      "description": "the number of notification to retrieve",
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NotificheAttivoResponseV31"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v3.1/transmission/notifications/aoos/{aooUID}/uos/{uoUID}/subscriptions": {
+   "post": {
+    "tags": [
+     "Transmission Invoices Notifications"
+    ],
+    "summary": "Create a Subscription",
+    "operationId": "TransmissionSubscribe",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "description": "",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubscribeRequestAttivoV31"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubscribeResponseAttivoV31"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v3.1/transmission/notifications/aoos/{aooUID}/uos/{uoUID}/subscriptions/{subscriptionUID}/acks/{ackUID}": {
+   "post": {
+    "tags": [
+     "Transmission Invoices Notifications"
+    ],
+    "summary": "Set the acknowledge to confirm to proceed",
+    "operationId": "TransmissionSubscriptionAck",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "subscriptionUID",
+      "in": "path",
+      "description": "Subscription unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ackUID",
+      "in": "path",
+      "description": "Ack unique identifie",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v3.1/transmission/upload/aoos/{aooUID}/uos/{uoUID}/invoices/check-last": {
+   "get": {
+    "tags": [
+     "Transmission Invoices Upload"
+    ],
+    "summary": "Check the last uploaded invoice with an externalUID",
+    "operationId": "TransmissionUploadInvoiceCheckLast",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "externalID",
+      "in": "query",
+      "description": "Invoice external unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RiTransmissionUploadInvoiceInfo"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v3.1/transmission/upload/aoos/{aooUID}/uos/{uoUID}/invoices/last": {
+   "get": {
+    "tags": [
+     "Transmission Invoices Upload"
+    ],
+    "summary": "Get the last uploaded invoices",
+    "operationId": "TransmissionUploadInvoiceLast",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RiTransmissionUploadInvoiceInfo"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v3.1/transmission/upload/aoos/{aooUID}/uos/{uoUID}/invoices": {
+   "post": {
+    "tags": [
+     "Transmission Invoices Upload"
+    ],
+    "summary": "Upload an xml\\xml.p7m invoice",
+    "operationId": "TransmissionUploadInvoice",
+    "parameters": [
+     {
+      "name": "aooUID",
+      "in": "path",
+      "description": "Aoo unique identifier",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "uoUID",
+      "in": "path",
+      "description": "Uo unique identifier",
+      "required": true,
+      "schema": {
+       "pattern": "[A-Za-z0-9]{5}",
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-Authorization",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "description": "Invoice upload request",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UploadFatturaV3Request"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadFatturaV3Response"
+        }
+       }
+      }
+     }
+    },
+    "x-sends": true
+   }
+  },
+  "/api/v1/account/token": {
+   "post": {
+    "tags": [
+     "Account"
+    ],
+    "summary": "Login",
+    "operationId": "Token",
+    "requestBody": {
+     "description": "Credenziali di login",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad Request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenErrorResponse"
+        }
+       }
+      }
+     }
+    },
+    "x-server": "auth"
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ErrorEnumType": {
+    "enum": [
+     "invalid_request",
+     "invalid_client",
+     "invalid_grant",
+     "unauthorized_client",
+     "unsupported_grant_type",
+     "unsupported_response_type",
+     "invalid_scope",
+     "access_denied"
+    ],
+    "type": "string"
+   },
+   "GrantEnumType": {
+    "enum": [
+     "password",
+     "refresh_token",
+     "device_code",
+     "spid_cie_identity_code",
+     "microsoft_entra_username"
+    ],
+    "type": "string"
+   },
+   "NotificaAttivoActionError": {
+    "type": "object",
+    "properties": {
+     "errors": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoValidationFailedError"
+      },
+      "description": "Errors code",
+      "nullable": true
+     },
+     "note": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a validation error"
+   },
+   "NotificaAttivoActionInfo": {
+    "type": "object",
+    "properties": {
+     "actionUID": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaAttivoAdditionalNotifications": {
+    "type": "object",
+    "properties": {
+     "rsmCertification": {
+      "$ref": "#/components/schemas/NotificaAttivoRSMCertification"
+     },
+     "transformationAvailable": {
+      "$ref": "#/components/schemas/NotificaAttivoTransformationAvailable"
+     },
+     "transformationRejection": {
+      "$ref": "#/components/schemas/NotificaAttivoTransformationRejection"
+     },
+     "actionError": {
+      "$ref": "#/components/schemas/NotificaAttivoActionError"
+     },
+     "actionInfo": {
+      "$ref": "#/components/schemas/NotificaAttivoActionInfo"
+     },
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoMetadata"
+      },
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaAttivoB2B": {
+    "type": "object",
+    "properties": {
+     "deliveryReceipt": {
+      "$ref": "#/components/schemas/NotificaAttivoDeliveryReceiptB2B"
+     },
+     "rejection": {
+      "$ref": "#/components/schemas/NotificaAttivoRejectionB2B"
+     },
+     "failedDelivery": {
+      "$ref": "#/components/schemas/NotificaAttivoFailedDeliveryB2B"
+     }
+    },
+    "additionalProperties": false,
+    "description": "B2B Notifications"
+   },
+   "NotificaAttivoConservationSent": {
+    "required": [
+     "identificativoDocumento",
+     "identificativoVersamento"
+    ],
+    "type": "object",
+    "properties": {
+     "identificativoVersamento": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Identificativo Versamento conservazione"
+     },
+     "identificativoDocumento": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Identificativo Documento versamento conservazione"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a conservation sent notification"
+   },
+   "NotificaAttivoDeliveryReceiptB2B": {
+    "required": [
+     "deliveryDateTime"
+    ],
+    "type": "object",
+    "properties": {
+     "deliveryDateTime": {
+      "type": "string",
+      "description": "Delivery date time",
+      "format": "date-time"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a delivery receipt notification for B2B"
+   },
+   "NotificaAttivoDeliveryReceiptPA": {
+    "required": [
+     "deliveryDateTime"
+    ],
+    "type": "object",
+    "properties": {
+     "deliveryDateTime": {
+      "type": "string",
+      "description": "Delivery date time",
+      "format": "date-time"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a delivery receipt notification for PA"
+   },
+   "NotificaAttivoFailedDeliveryB2B": {
+    "required": [
+     "notDeliveryDateTime",
+     "reservedAreaAvailableDateTime"
+    ],
+    "type": "object",
+    "properties": {
+     "notDeliveryDateTime": {
+      "type": "string",
+      "description": "Not delivery date time",
+      "format": "date-time"
+     },
+     "reservedAreaAvailableDateTime": {
+      "type": "string",
+      "description": "Date by which the file is made available in the reserved area",
+      "format": "date-time"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a failed delivery notification for B2B"
+   },
+   "NotificaAttivoFailedDeliveryPA": {
+    "required": [
+     "notDeliveryDateTime"
+    ],
+    "type": "object",
+    "properties": {
+     "notDeliveryDateTime": {
+      "type": "string",
+      "description": "Not delivery date time",
+      "format": "date-time"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a failed delivery notification for PA"
+   },
+   "NotificaAttivoMetadata": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "value": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the invoice metadata"
+   },
+   "NotificaAttivoOutcomePA": {
+    "required": [
+     "type"
+    ],
+    "type": "object",
+    "properties": {
+     "type": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Outcome type"
+     },
+     "motivation": {
+      "type": "string",
+      "description": "Motivation",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent an outcome notification for PA"
+   },
+   "NotificaAttivoPA": {
+    "type": "object",
+    "properties": {
+     "deliveryReceipt": {
+      "$ref": "#/components/schemas/NotificaAttivoDeliveryReceiptPA"
+     },
+     "rejection": {
+      "$ref": "#/components/schemas/NotificaAttivoRejectionPA"
+     },
+     "failedDelivery": {
+      "$ref": "#/components/schemas/NotificaAttivoFailedDeliveryPA"
+     },
+     "outcome": {
+      "$ref": "#/components/schemas/NotificaAttivoOutcomePA"
+     },
+     "proofOfTransmission": {
+      "$ref": "#/components/schemas/NotificaAttivoProofOfTrasmissionPA"
+     }
+    },
+    "additionalProperties": false,
+    "description": "PA Notifications"
+   },
+   "NotificaAttivoProofOfTrasmissionPA": {
+    "required": [
+     "proofOfTransmissionDateTime"
+    ],
+    "type": "object",
+    "properties": {
+     "proofOfTransmissionDateTime": {
+      "type": "string",
+      "description": "Proof of transmission date time",
+      "format": "date-time"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a proof of transmission notification for PA"
+   },
+   "NotificaAttivoRSMCertification": {
+    "type": "object",
+    "properties": {
+     "certificationDateTime": {
+      "type": "string",
+      "description": "Certification datetime in UTC localization",
+      "format": "date-time"
+     },
+     "certificationResult": {
+      "type": "string",
+      "description": "Certification result",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaAttivoRejectionB2B": {
+    "required": [
+     "errors"
+    ],
+    "type": "object",
+    "properties": {
+     "errors": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoRejectionB2BError"
+      },
+      "description": "Errors code"
+     },
+     "note": {
+      "type": "string",
+      "description": "Scarto note",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a rejection notification for B2B"
+   },
+   "NotificaAttivoRejectionB2BError": {
+    "required": [
+     "code",
+     "description"
+    ],
+    "type": "object",
+    "properties": {
+     "code": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Error code"
+     },
+     "description": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a rejection error code for B2B"
+   },
+   "NotificaAttivoRejectionPA": {
+    "required": [
+     "errors"
+    ],
+    "type": "object",
+    "properties": {
+     "errors": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoRejectionPAError"
+      },
+      "description": "Errors code"
+     },
+     "note": {
+      "type": "string",
+      "description": "Scarto note",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a rejection notification for PA"
+   },
+   "NotificaAttivoRejectionPAError": {
+    "required": [
+     "code",
+     "description"
+    ],
+    "type": "object",
+    "properties": {
+     "code": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Error code"
+     },
+     "description": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a rejection error code for PA"
+   },
+   "NotificaAttivoTakenOver": {
+    "required": [
+     "buyer",
+     "sellerProvider",
+     "transmissionDate"
+    ],
+    "type": "object",
+    "properties": {
+     "sellerProvider": {
+      "$ref": "#/components/schemas/NotificaAttivoTakenOverSellerProviderType"
+     },
+     "buyer": {
+      "$ref": "#/components/schemas/NotificaAttivoTakenOverBuyerType"
+     },
+     "profiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoTakenOverProfile"
+      },
+      "description": "Invoice profiles",
+      "nullable": true
+     },
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoMetadata"
+      },
+      "description": "Invoice metadata",
+      "nullable": true
+     },
+     "transmissionDate": {
+      "type": "string",
+      "description": "Represent the transmission date and time",
+      "format": "date-time"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a taken over notification"
+   },
+   "NotificaAttivoTakenOverBuyerType": {
+    "type": "object",
+    "properties": {
+     "vatNumber": {
+      "type": "string",
+      "description": "VAT number: country code + tax number",
+      "nullable": true
+     },
+     "fiscalCode": {
+      "type": "string",
+      "description": "Fiscal code",
+      "nullable": true
+     },
+     "companyName": {
+      "type": "string",
+      "description": "CompanyName (Denominazione)\r\nFirm, trading name or company name of the buyer of\r\nthe goods/service to be entered in the case of a non-natural person; entering\r\nthis field is an alternative to that of the Nome and Cognome fields below.",
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "surname": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the TransmissionBuyer (Cessionario Committente)\r\nhttp://www.fatturapa.gov.it/export/fatturazione/sdi/Specifiche_tecniche_del_formato_FatturaPA_v1.1_EN.pdf"
+   },
+   "NotificaAttivoTakenOverProfile": {
+    "type": "object",
+    "properties": {
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoTakenOverProfileMetadata"
+      },
+      "description": "Invoice metadata",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a single profile of the invoice for invoice upload"
+   },
+   "NotificaAttivoTakenOverProfileMetadata": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "value": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the invoice metadata for the upload"
+   },
+   "NotificaAttivoTakenOverSellerProviderType": {
+    "type": "object",
+    "properties": {
+     "vatNumber": {
+      "type": "string",
+      "description": "VAT number: country code + tax number",
+      "nullable": true
+     },
+     "fiscalCode": {
+      "type": "string",
+      "description": "Fiscal code",
+      "nullable": true
+     },
+     "companyName": {
+      "type": "string",
+      "description": "CompanyName (Denominazione)\r\nFirm, trading name or company name of the seller/provider of\r\nthe goods/service to be entered in the case of a non-natural person; entering\r\nthis field is an alternative to that of the Nome and Cognome fields below.",
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "surname": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the Seller Provider (Cedente Prestatore)\r\nhttp://www.fatturapa.gov.it/export/fatturazione/sdi/Specifiche_tecniche_del_formato_FatturaPA_v1.1_EN.pdf"
+   },
+   "NotificaAttivoTransformationAvailable": {
+    "type": "object",
+    "properties": {
+     "transformationType": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaAttivoTransformationRejection": {
+    "type": "object",
+    "properties": {
+     "rejectionType": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaAttivoV31": {
+    "required": [
+     "invoiceNotificationUID",
+     "invoiceUID",
+     "notificationType",
+     "utcDate"
+    ],
+    "type": "object",
+    "properties": {
+     "utcDate": {
+      "type": "string",
+      "description": "The notification message creation date in Utc.",
+      "format": "date-time"
+     },
+     "invoiceUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The invoce unique identifier."
+     },
+     "profileUID": {
+      "type": "integer",
+      "description": "The profile unique identifier.",
+      "format": "int32",
+      "nullable": true
+     },
+     "invoiceType": {
+      "type": "string",
+      "description": "The invoice type.",
+      "nullable": true
+     },
+     "externalId": {
+      "type": "string",
+      "description": "The invoice external identifier.",
+      "nullable": true
+     },
+     "exchangeSystemUID": {
+      "type": "string",
+      "description": "The exchange system unique identifier assigned to invoice.",
+      "nullable": true
+     },
+     "invoiceNotificationUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The invoce notification identifier."
+     },
+     "invoiceCompilerCode": {
+      "type": "string",
+      "description": "The invoice compiler code",
+      "nullable": true
+     },
+     "isActive": {
+      "type": "boolean",
+      "description": "Specifies if the invoce is active for the Aoo.",
+      "nullable": true
+     },
+     "notificationType": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The notification type."
+     },
+     "validationError": {
+      "$ref": "#/components/schemas/NotificaAttivoValidationFailed"
+     },
+     "paNotifications": {
+      "$ref": "#/components/schemas/NotificaAttivoPA"
+     },
+     "b2bNotifications": {
+      "$ref": "#/components/schemas/NotificaAttivoB2B"
+     },
+     "message": {
+      "type": "string",
+      "description": "A message related.",
+      "nullable": true
+     },
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoMetadata"
+      },
+      "description": "Invoice metadata",
+      "nullable": true
+     },
+     "hasNotificationFile": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "notificationSubType": {
+      "type": "string",
+      "nullable": true
+     },
+     "conservationSent": {
+      "$ref": "#/components/schemas/NotificaAttivoConservationSent"
+     },
+     "takenOver": {
+      "$ref": "#/components/schemas/NotificaAttivoTakenOver"
+     },
+     "additionalNotifications": {
+      "$ref": "#/components/schemas/NotificaAttivoAdditionalNotifications"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a notification message."
+   },
+   "NotificaAttivoValidationFailed": {
+    "type": "object",
+    "properties": {
+     "errors": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoValidationFailedError"
+      },
+      "description": "Errors code",
+      "nullable": true
+     },
+     "note": {
+      "type": "string",
+      "description": "Scarto note",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a validation error"
+   },
+   "NotificaAttivoValidationFailedError": {
+    "required": [
+     "code",
+     "description"
+    ],
+    "type": "object",
+    "properties": {
+     "code": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Error code"
+     },
+     "description": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a validation error code"
+   },
+   "NotificaPassivoActionError": {
+    "type": "object",
+    "properties": {
+     "errors": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaPassivoValidationFailedError"
+      },
+      "description": "Errors code",
+      "nullable": true
+     },
+     "note": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a validation error"
+   },
+   "NotificaPassivoActionInfo": {
+    "type": "object",
+    "properties": {
+     "actionUID": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaPassivoAdditionalNotifications": {
+    "type": "object",
+    "properties": {
+     "rsmCertification": {
+      "$ref": "#/components/schemas/NotificaPassivoRSMCertification"
+     },
+     "transformationCompleted": {
+      "$ref": "#/components/schemas/NotificaPassivoTransformationCompleted"
+     },
+     "actionError": {
+      "$ref": "#/components/schemas/NotificaPassivoActionError"
+     },
+     "actionInfo": {
+      "$ref": "#/components/schemas/NotificaPassivoActionInfo"
+     },
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaPassivoMetadata"
+      },
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaPassivoConservationSent": {
+    "required": [
+     "identificativoDocumento",
+     "identificativoVersamento"
+    ],
+    "type": "object",
+    "properties": {
+     "identificativoVersamento": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Identificativo Versamento conservazione"
+     },
+     "identificativoDocumento": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Identificativo Documento versamento conservazione"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a conservation sent notification"
+   },
+   "NotificaPassivoMetadata": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "value": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the invoice metadata"
+   },
+   "NotificaPassivoOutcomePA": {
+    "required": [
+     "type"
+    ],
+    "type": "object",
+    "properties": {
+     "type": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Outcome type"
+     },
+     "motivation": {
+      "type": "string",
+      "description": "Motivation",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent an outcome notification"
+   },
+   "NotificaPassivoOutcomeRejectionPA": {
+    "required": [
+     "type"
+    ],
+    "type": "object",
+    "properties": {
+     "type": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Outcome Rejection type"
+     },
+     "motivation": {
+      "type": "string",
+      "description": "Motivation",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent an outcome rejection notification"
+   },
+   "NotificaPassivoPAResponse": {
+    "type": "object",
+    "properties": {
+     "outcome": {
+      "$ref": "#/components/schemas/NotificaPassivoOutcomePA"
+     },
+     "outcomeRejection": {
+      "$ref": "#/components/schemas/NotificaPassivoOutcomeRejectionPA"
+     }
+    },
+    "additionalProperties": false,
+    "description": "PA Notifications"
+   },
+   "NotificaPassivoRSMCertification": {
+    "type": "object",
+    "properties": {
+     "certificationDateTime": {
+      "type": "string",
+      "description": "Certification datetime in UTC localization",
+      "format": "date-time"
+     },
+     "certificationResult": {
+      "type": "string",
+      "description": "Certification result",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaPassivoTakenOver": {
+    "required": [
+     "deliveryDate",
+     "sellerProvider"
+    ],
+    "type": "object",
+    "properties": {
+     "sellerProvider": {
+      "$ref": "#/components/schemas/SellerProviderType"
+     },
+     "profiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Profile"
+      },
+      "description": "Invoice profiles",
+      "nullable": true
+     },
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaPassivoMetadata"
+      },
+      "description": "Invoice metadata",
+      "nullable": true
+     },
+     "deliveryDate": {
+      "type": "string",
+      "description": "Represent the delivery receipt date and time",
+      "format": "date-time"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a taken over notification"
+   },
+   "NotificaPassivoTransformationCompleted": {
+    "type": "object",
+    "properties": {
+     "transformationType": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "NotificaPassivoV31": {
+    "required": [
+     "exchangeSystemUID",
+     "invoiceNotificationUID",
+     "invoiceUID",
+     "notificationType",
+     "utcDate"
+    ],
+    "type": "object",
+    "properties": {
+     "utcDate": {
+      "type": "string",
+      "description": "The notification message creation date in Utc.",
+      "format": "date-time"
+     },
+     "invoiceUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The invoce unique identifier."
+     },
+     "profileUID": {
+      "type": "integer",
+      "description": "The profile unique identifier.",
+      "format": "int32",
+      "nullable": true
+     },
+     "invoiceType": {
+      "type": "string",
+      "description": "The invoice type.",
+      "nullable": true
+     },
+     "exchangeSystemUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The exchange system unique identifier assigned to invoice."
+     },
+     "invoiceReceiverCode": {
+      "type": "string",
+      "description": "The invoice receiver code",
+      "nullable": true
+     },
+     "metadataReceiverCode": {
+      "type": "string",
+      "description": "The metadata receiver code",
+      "nullable": true
+     },
+     "invoiceCompilerCode": {
+      "type": "string",
+      "description": "The invoice compiler code (Soggetto Compilatore)",
+      "nullable": true
+     },
+     "invoiceNotificationUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The invoce notification identifier."
+     },
+     "notificationType": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The notification type."
+     },
+     "message": {
+      "type": "string",
+      "description": "A message related.",
+      "nullable": true
+     },
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaPassivoMetadata"
+      },
+      "description": "Invoice metadata",
+      "nullable": true
+     },
+     "takenOver": {
+      "$ref": "#/components/schemas/NotificaPassivoTakenOver"
+     },
+     "paNotifications": {
+      "$ref": "#/components/schemas/NotificaPassivoPAResponse"
+     },
+     "conservationSent": {
+      "$ref": "#/components/schemas/NotificaPassivoConservationSent"
+     },
+     "additionalNotifications": {
+      "$ref": "#/components/schemas/NotificaPassivoAdditionalNotifications"
+     },
+     "hasNotificationFile": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "notificationSubType": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent an notification message."
+   },
+   "NotificaPassivoValidationFailedError": {
+    "required": [
+     "code",
+     "description"
+    ],
+    "type": "object",
+    "properties": {
+     "code": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Error code"
+     },
+     "description": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a validation error code"
+   },
+   "NotificheAttivoResponseV31": {
+    "required": [
+     "notifications"
+    ],
+    "type": "object",
+    "properties": {
+     "notifications": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaAttivoV31"
+      },
+      "description": "The notification collection."
+     },
+     "ackUID": {
+      "type": "string",
+      "description": "A unique identifier representing the acknowledge.",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent an invoice notification collection response message."
+   },
+   "NotifichePassivoResponseV31": {
+    "required": [
+     "notifications"
+    ],
+    "type": "object",
+    "properties": {
+     "notifications": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NotificaPassivoV31"
+      },
+      "description": "The notification collection."
+     },
+     "ackUID": {
+      "type": "string",
+      "description": "A unique identifier representing the acknowledge.",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent an invoice notification collection response message."
+   },
+   "Profile": {
+    "type": "object",
+    "properties": {
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProfileMetadata"
+      },
+      "description": "Invoice metadata",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a single profile of the invoice for invoice upload"
+   },
+   "ProfileMetadata": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "value": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the invoice metadata for the upload"
+   },
+   "RiTransmissionUploadInvoiceInfo": {
+    "required": [
+     "fileName",
+     "invoiceUID",
+     "uploadUserName",
+     "uploadUtcDate"
+    ],
+    "type": "object",
+    "properties": {
+     "invoiceUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Invoice unique identifier"
+     },
+     "externalID": {
+      "type": "string",
+      "description": "External id",
+      "nullable": true
+     },
+     "uploadUtcDate": {
+      "type": "string",
+      "description": "The upload date in Utc",
+      "format": "date-time"
+     },
+     "fileName": {
+      "minLength": 1,
+      "type": "string",
+      "description": "File name"
+     },
+     "uploadUserName": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The user who uploaded the document"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Support information about an upload request"
+   },
+   "SellerProviderType": {
+    "type": "object",
+    "properties": {
+     "vatNumber": {
+      "type": "string",
+      "description": "VAT number: country code + tax number",
+      "nullable": true
+     },
+     "fiscalCode": {
+      "type": "string",
+      "description": "Fiscal code",
+      "nullable": true
+     },
+     "companyName": {
+      "type": "string",
+      "description": "CompanyName (Denominazione)\r\nFirm, trading name or company name of the seller/provider of\r\nthe goods/service to be entered in the case of a non-natural person; entering\r\nthis field is an alternative to that of the Nome and Cognome fields below.",
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "surname": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the Seller Provider (Cedente Prestatore)\r\nhttp://www.fatturapa.gov.it/export/fatturazione/sdi/Specifiche_tecniche_del_formato_FatturaPA_v1.1_EN.pdf"
+   },
+   "SubscribeRequestAttivoV31": {
+    "type": "object",
+    "properties": {
+     "notificationTypes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Types of Notifications to subscribe to.",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the Subscription request."
+   },
+   "SubscribeRequestPassivoV31": {
+    "type": "object",
+    "properties": {
+     "notificationTypes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Types of Notifications to subscribe to.",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the Subscription request."
+   },
+   "SubscribeResponseAttivoV31": {
+    "required": [
+     "subscriptionUID"
+    ],
+    "type": "object",
+    "properties": {
+     "subscriptionUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The unique identifier related to the new Subscription."
+     },
+     "warningMessage": {
+      "type": "string",
+      "description": "A message where find informations about raised warnings during the subscription.",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the Subscription response."
+   },
+   "SubscribeResponseV31Passivo": {
+    "required": [
+     "subscriptionUID"
+    ],
+    "type": "object",
+    "properties": {
+     "subscriptionUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "The unique identifier related to the new Subscription."
+     },
+     "warningMessage": {
+      "type": "string",
+      "description": "A message where find informations about raised warnings during the subscription.",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the Subscription response."
+   },
+   "TokenErrorResponse": {
+    "required": [
+     "error"
+    ],
+    "type": "object",
+    "properties": {
+     "error": {
+      "$ref": "#/components/schemas/ErrorEnumType"
+     },
+     "error_description": {
+      "type": "string",
+      "nullable": true
+     },
+     "error_uri": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "TokenRequest": {
+    "required": [
+     "grant_type"
+    ],
+    "type": "object",
+    "properties": {
+     "grant_type": {
+      "$ref": "#/components/schemas/GrantEnumType"
+     },
+     "username": {
+      "type": "string",
+      "nullable": true
+     },
+     "password": {
+      "type": "string",
+      "nullable": true
+     },
+     "scope": {
+      "type": "string",
+      "nullable": true
+     },
+     "refresh_token": {
+      "type": "string",
+      "nullable": true
+     },
+     "consumerusername": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "TokenResponse": {
+    "required": [
+     "access_token",
+     "expires_in",
+     "token_type"
+    ],
+    "type": "object",
+    "properties": {
+     "access_token": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "token_type": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "expires_in": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "refresh_token": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false
+   },
+   "UploadFatturaV3File": {
+    "required": [
+     "buffer",
+     "name"
+    ],
+    "type": "object",
+    "properties": {
+     "name": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "buffer": {
+      "type": "string",
+      "format": "byte"
+     }
+    },
+    "additionalProperties": false
+   },
+   "UploadFatturaV3Invoice": {
+    "type": "object",
+    "properties": {
+     "profileUID": {
+      "type": "integer",
+      "description": "Profile unique identifier",
+      "format": "int32",
+      "nullable": true
+     },
+     "profile": {
+      "$ref": "#/components/schemas/UploadFatturaV3Profile"
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/UploadFatturaV3File"
+      },
+      "description": "Attachments",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the invoice profiles for the upload"
+   },
+   "UploadFatturaV3Profile": {
+    "type": "object",
+    "properties": {
+     "metadata": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/UploadFatturaV3ProfileMetadata"
+      },
+      "description": "Invoice metadata",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent a single profile of the invoice for invoice upload"
+   },
+   "UploadFatturaV3ProfileMetadata": {
+    "required": [
+     "name"
+    ],
+    "type": "object",
+    "properties": {
+     "name": {
+      "maxLength": 255,
+      "minLength": 0,
+      "pattern": "^[\\u0000-\\u00FF]{1,1000}$",
+      "type": "string"
+     },
+     "value": {
+      "maxLength": 2000,
+      "minLength": 0,
+      "pattern": "^[\\u0000-\\u00FF]{1,1000}$",
+      "type": "string",
+      "description": "Metadata value",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the invoice metadata for the upload"
+   },
+   "UploadFatturaV3Request": {
+    "required": [
+     "invoiceFile"
+    ],
+    "type": "object",
+    "properties": {
+     "invoiceFile": {
+      "$ref": "#/components/schemas/UploadFatturaV3File"
+     },
+     "profiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/UploadFatturaV3Invoice"
+      },
+      "description": "Invoice profiles",
+      "nullable": true
+     },
+     "externalId": {
+      "type": "string",
+      "description": "External id",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the invoice upload entity"
+   },
+   "UploadFatturaV3Response": {
+    "required": [
+     "invoiceUID"
+    ],
+    "type": "object",
+    "properties": {
+     "invoiceUID": {
+      "minLength": 1,
+      "type": "string",
+      "description": "Invoice unique identifier"
+     }
+    },
+    "additionalProperties": false,
+    "description": "Represent the result of invoice upload"
+   }
+  }
+ }
+}

@@ -23,7 +23,7 @@ after_migrate = "erpnext_italy.install.after_migrate"
 # Regime forfettario configurator (Company) and invoice automation
 # ----------------------------------------------------------------
 
-doctype_js = {"Company": "public/js/company.js"}
+doctype_js = {"Company": "public/js/company.js", "Sales Invoice": "public/js/sales_invoice.js"}
 
 doc_events = {
 	"Company": {
@@ -48,6 +48,7 @@ doc_events = {
 		],
 		# after core's on_submit (erpnext is installed first): our XML replaces core's file
 		"on_submit": "erpnext_italy.einvoice.sales_invoice_on_submit",
+		"before_cancel": "erpnext_italy.sdi.sales_invoice_before_cancel",
 	},
 	"Payment Entry": {
 		"before_submit": "erpnext_italy.forfettario.payment_entry_before_submit",
@@ -62,6 +63,12 @@ extend_doctype_class = {
 # Sales Invoice "Generate E-Invoice" button: Italian companies get erpnext_italy.einvoice
 override_whitelisted_methods = {
 	"erpnext.regional.italy.utils.generate_single_invoice": "erpnext_italy.einvoice.generate_single_invoice",
+}
+
+# SDI intermediaries: status of sent invoices, received invoices (never sends)
+scheduler_events = {
+	"hourly_long": ["erpnext_italy.sdi.hourly"],
+	"daily_long": ["erpnext_italy.sdi.daily"],
 }
 
 # Regional overrides

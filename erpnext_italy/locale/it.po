@@ -382,3 +382,252 @@ msgstr "{0} di {1} importate"
 
 msgid "Not an e-invoice."
 msgstr "Non è una fattura elettronica."
+
+msgid "Intermediario FatturaPA"
+msgstr "Intermediario FatturaPA"
+
+msgid "Provider"
+msgstr "Intermediario"
+
+msgid "Environment"
+msgstr "Ambiente"
+
+msgid "Update Automatically"
+msgstr "Aggiorna automaticamente"
+
+msgid "Download Invoices From"
+msgstr "Scarica le fatture dal"
+
+msgid "Last Download"
+msgstr "Ultimo scaricamento"
+
+msgid "Synchronization"
+msgstr "Sincronizzazione"
+
+msgid "Credentials"
+msgstr "Credenziali"
+
+msgid "AOO Identifier"
+msgstr "Identificativo AOO"
+
+msgid "UO Identifier"
+msgstr "Identificativo UO"
+
+msgid "Purchase Invoice Drafts"
+msgstr "Bozze delle fatture di acquisto"
+
+msgid "VAT Account"
+msgstr "Conto IVA"
+
+msgid "Test Connection"
+msgstr "Prova connessione"
+
+msgid "Received Invoices"
+msgstr "Fatture ricevute"
+
+msgid "Sent Invoices"
+msgstr "Fatture inviate"
+
+msgid "Send to SDI"
+msgstr "Invia a SDI"
+
+msgid "Check Status"
+msgstr "Controlla stato"
+
+msgid "SDI Status"
+msgstr "Stato SDI"
+
+msgid "SDI Identifier"
+msgstr "Identificativo SDI"
+
+msgid "Party Tax ID"
+msgstr "Partita IVA controparte"
+
+msgid "Provider File Name"
+msgstr "Nome file dell'intermediario"
+
+msgid "Provider Identifier"
+msgstr "Identificativo dell'intermediario"
+
+msgid "FatturaPA Version"
+msgstr "Versione FatturaPA"
+
+msgid "Sent On"
+msgstr "Inviata il"
+
+msgid "Sent By"
+msgstr "Inviata da"
+
+msgid "Last Check"
+msgstr "Ultimo controllo"
+
+msgid "Incoming"
+msgstr "Ricevuta"
+
+msgid "Outgoing"
+msgstr "Inviata"
+
+msgid "Sending"
+msgstr "Invio in corso"
+
+msgid "To Verify"
+msgstr "Da verificare"
+
+msgid "Taken Over"
+msgstr "Presa in carico"
+
+msgid "Processing Error"
+msgstr "Errore di elaborazione"
+
+msgid "Sent to SDI"
+msgstr "Inviata a SDI"
+
+msgid "Rejected by SDI"
+msgstr "Scartata da SDI"
+
+msgid "Not Delivered"
+msgstr "Non consegnata"
+
+msgid "Undeliverable"
+msgstr "Recapito impossibile"
+
+msgid "Accepted"
+msgstr "Accettata"
+
+msgid "Refused by Customer"
+msgstr "Rifiutata dal cliente"
+
+msgid "Deadline Passed"
+msgstr "Decorrenza termini"
+
+msgid "Production sends real invoices to SDI. Aruba's Demo needs its own credentials."
+msgstr "Production invia fatture vere a SDI. Il Demo di Aruba richiede credenziali proprie."
+
+msgid "Every hour the status of the sent invoices, every night the new invoices on SDI. Invoices are never sent automatically."
+msgstr "Ogni ora lo stato delle fatture inviate, ogni notte le nuove fatture su SDI. Le fatture non vengono mai inviate automaticamente."
+
+msgid "Invoices that reached the provider before this day are not downloaded."
+msgstr "Le fatture arrivate all'intermediario prima di questo giorno non vengono scaricate."
+
+msgid "Used by Create Purchase Invoice on a received invoice."
+msgstr "Usati da Crea fattura di acquisto su una fattura ricevuta."
+
+msgid "Create Purchase Invoice"
+msgstr "Crea fattura di acquisto"
+
+msgid "Create Sales Invoice"
+msgstr "Crea fattura di vendita"
+
+msgid "It decides the income account, so the ATECO activity."
+msgstr "Decide il conto di ricavo, quindi l'attività ATECO."
+
+msgid "Download started: you will see a message at the end."
+msgstr "Scaricamento avviato: alla fine vedrai un messaggio."
+
+msgid "Send invoice {0} to SDI through {1}? It cannot be undone: corrections need a credit note."
+msgstr "Inviare la fattura {0} a SDI tramite {1}? Non si può annullare: per correggerla serve una nota di credito."
+
+msgid "Send invoice {0} to the Demo environment of {1}?"
+msgstr "Inviare la fattura {0} all'ambiente Demo di {1}?"
+
+msgid "Enable an {0} for company {1}."
+msgstr "Attiva un {0} per l'azienda {1}."
+
+msgid "Submit the invoice first."
+msgstr "Conferma prima la fattura."
+
+msgid "Invoice {0} was already issued outside ERPNext."
+msgstr "La fattura {0} è già stata emessa fuori da ERPNext."
+
+msgid "Invoice {0} was already sent: see {1}."
+msgstr "La fattura {0} è già stata inviata: vedi {1}."
+
+msgid "Invoice {0} was already sent to SDI."
+msgstr "La fattura {0} è già stata inviata a SDI."
+
+msgid "The e-invoice does not respect the format {0}:"
+msgstr "La fattura elettronica non rispetta il formato {0}:"
+
+msgid "E-Invoice Not Sent"
+msgstr "Fattura elettronica non inviata"
+
+msgid "{0} does not have this invoice: it can be sent again."
+msgstr "{0} non ha questa fattura: si può inviare di nuovo."
+
+msgid "{0} new invoices downloaded."
+msgstr "{0} nuove fatture scaricate."
+
+msgid "The file holds {0} invoices: enter them by hand."
+msgstr "Il file contiene {0} fatture: inseriscile a mano."
+
+msgid "Unreadable file: {0}"
+msgstr "File illeggibile: {0}"
+
+msgid "The file of this invoice is missing."
+msgstr "Manca il file di questa fattura."
+
+msgid "Invoices of the Demo environment cannot be imported."
+msgstr "Le fatture dell'ambiente Demo non si possono importare."
+
+msgid "Already linked to {0}."
+msgstr "Già collegata a {0}."
+
+msgid "Set {0} on {1}."
+msgstr "Imposta {0} su {1}."
+
+msgid "The invoice was not created: see the Error Log."
+msgstr "La fattura non è stata creata: vedi l'Error Log."
+
+msgid "This invoice was never issued: {0}."
+msgstr "Questa fattura non è mai stata emessa: {0}."
+
+msgid "Invoice {0} was sent to SDI: correct it with a credit note."
+msgstr "La fattura {0} è stata inviata a SDI: correggila con una nota di credito."
+
+msgid "Invoice Already Issued"
+msgstr "Fattura già emessa"
+
+msgid "{0} allows one sign-in per minute: try again shortly."
+msgstr "{0} permette un accesso al minuto: riprova tra poco."
+
+msgid "{0} does not answer."
+msgstr "{0} non risponde."
+
+msgid "{0}: connection error ({1})."
+msgstr "{0}: errore di connessione ({1})."
+
+msgid "{0}: too many requests, try again later."
+msgstr "{0}: troppe richieste, riprova più tardi."
+
+msgid "{0}: server error {1}."
+msgstr "{0}: errore del server {1}."
+
+msgid "{0}: unreadable answer."
+msgstr "{0}: risposta illeggibile."
+
+msgid "{0}: {1} is missing."
+msgstr "{0}: manca {1}."
+
+msgid "Signed in as {0} ({1}), valid until {2}."
+msgstr "Accesso riuscito come {0} ({1}), valido fino al {2}."
+
+msgid "The Aruba account has expired or is suspended."
+msgstr "L'account Aruba è scaduto o sospeso."
+
+msgid "Company {0} is not Italian."
+msgstr "L'azienda {0} non è italiana."
+
+msgid "Set the Tax ID on Company {0}."
+msgstr "Imposta la partita IVA sull'azienda {0}."
+
+msgid "date {0} in ERPNext"
+msgstr "data {0} in ERPNext"
+
+msgid "total {0} in ERPNext"
+msgstr "totale {0} in ERPNext"
+
+msgid "Nothing downloaded yet: use Download on the Intermediario FatturaPA."
+msgstr "Ancora nessun dato: usa Scarica su Intermediario FatturaPA."
+
+msgid "Last download {0}, invoices from {1}."
+msgstr "Ultimo scaricamento {0}, fatture dal {1}."

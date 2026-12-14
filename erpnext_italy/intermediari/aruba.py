@@ -1,0 +1,156 @@
+"""Aruba Fatturazione Elettronica (Aruba PEC S.p.A.).
+
+https://fatturazioneelettronica.aruba.it/apidoc/docs.html - API for Premium accounts, or
+basic ones that delegated a Premium account. Aruba signs the files and names them.
+"""
+
+import base64
+
+from frappe import _
+from frappe.utils import add_days, cstr, get_datetime, getdate
+
+from erpnext_italy import intermediari as i
+from erpnext_italy.einvoice import strip_country
+from erpnext_italy.intermediari import Aggiornamento, EsitoIncerto, FileFattura, IntermediarioError
+
+STATUSES = {
+	"presa in carico": i.TAKEN_OVER,
+	"errore elaborazione": i.PROCESSING_ERROR,
+	"inviata": i.SENT,
+	"scartata": i.REJECTED,
+	"non consegnata": i.NOT_DELIVERED,
+	"recapito impossibile": i.UNDELIVERABLE,
+	"consegnata": i.DELIVERED,
+	"accettata": i.ACCEPTED,
+	"rifiutata": i.REFUSED,
+	"decorrenza termini": i.DEADLINE_PASSED,
+}
+OK = ("0000", "", None)
+# generic error, error while saving, file already sent: it may be in their system
+UNCLEAR = ("0001", "0013", "0034")
+PAGE_SIZE = 100
+
+
+class Aruba(i.IntermediariFatturaPA):
+	name = "Aruba"
+	schema_name = "aruba"
+	lists_sent = True
+	transmitter = "01879020517"  # Aruba PEC S.p.A., checked on upload (error 0094)
+
+	def request_token(self):
+		data = self.call(
+			"signin",
+			form=dict(
+				grant_type="password",
+				username=self.settings.username,
+				password=self.settings.get_password("password"),
+			),
+			signed_in=False,
+		)
+		return data["access_token"], data.get("expires_in") or 1800
+
+	def auth_headers(self, token):
+		return {"Authorization": f"Bearer {token}"}
+
+	def test(self):
+		data = self.call("userInfo")
+		status = data.get("accountStatus") or {}
+		if status.get("expired"):
+			raise IntermediarioError(_("The Aruba account has expired or is suspended."))
+		return _("Signed in as {0} ({1}), valid until {2}.").format(
+			data.get("userDescription") or "", data.get("vatCode") or "", status.get("expirationDate") or "-"
+		)
+
+	def send(self, file_name, xml, external_id):
+		data = self.call("uploadInvoice", body=dict(dataFile=base64.b64encode(xml).decode()))
+		code, text = data.get("errorCode"), cstr(data.get("errorDescription"))
+		if code not in OK:
+			raise (EsitoIncerto if code in UNCLEAR else IntermediarioError)(f"Aruba {code}: {text}")
+		if not data.get("uploadFileName"):
+			raise EsitoIncerto(_("Aruba gave no file name. {0}").format(text))
+		return Aggiornamento(i.TAKEN_OVER, file_name=data["uploadFileName"], message=text)
+
+	def updates(self, records):
+		out = {}
+		for record in records:
+			if record.provider_file_name:
+				try:
+					data = self.call(
+						"getSentByFilename", query=dict(filename=record.provider_file_name, includeFile="false")
+					)
+					self._check(data)
+					out[record.name] = self._status(data)
+				except IntermediarioError as e:
+					# one invoice must not stop the others
+					out[record.name] = Aggiornamento(record.status, message=str(e))
+		return out
+
+	def find_sent(self, record):
+		for row in self._list("findSent", add_days(getdate(record.sent_on), -1)):
+			if any(cstr(x.get("number")) == record.invoice_number for x in row.get("invoices") or []):
+				return self._status(row)
+		return None
+
+	def received(self, since, known):
+		for row in self._list("findReceived", since):
+			if known(row["filename"], cstr(row.get("id"))):
+				continue
+			data = self.call("getReceivedUnsigned", query=dict(filename=row["filename"]))
+			self._check(data)
+			yield self._file(row, data.get("unsignedFile"), i.RECEIVED)
+
+	def sent(self, since, known):
+		for row in self._list("findSent", since):
+			if known(row["filename"], cstr(row.get("id"))):
+				continue
+			data = self.call("getSentByFilename", query=dict(filename=row["filename"]))
+			self._check(data)
+			yield self._file(row, data.get("file"), self._status(data).status)
+
+	# ----------
+
+	def _check(self, data):
+		if data.get("errorCode") not in OK:
+			raise IntermediarioError(f"Aruba {data['errorCode']}: {cstr(data.get('errorDescription'))}")
+
+	def _list(self, operation, since):
+		side = "Sender" if operation == "findSent" else "Receiver"
+		page = 1
+		while True:
+			data = self.call(
+				operation,
+				query={
+					"username": self.settings.username,
+					"page": page,
+					"size": PAGE_SIZE,
+					"startDate": get_datetime(since).strftime("%Y-%m-%dT%H:%M:%S.000Z") if since else None,
+					# mandatory for Premium accounts
+					f"country{side}": "IT",
+					f"vatcode{side}": strip_country(self.settings.tax_id, "IT"),
+				},
+			)
+			self._check(data)
+			yield from data.get("content") or []
+			if data.get("last", True) or not data.get("content"):
+				return
+			page += 1
+
+	def _file(self, row, content, status):
+		return FileFattura(
+			file_name=row["filename"],
+			content=base64.b64decode(content or ""),
+			provider_id=cstr(row.get("id")),
+			sdi_id=cstr(row.get("idSdi")),
+			status=status,
+		)
+
+	def _status(self, data):
+		rows = data.get("invoices") or [{}]
+		text = cstr(rows[0].get("status"))
+		return Aggiornamento(
+			STATUSES.get(text.strip().lower(), i.TAKEN_OVER),
+			provider_id=cstr(data.get("id")) or None,
+			file_name=data.get("filename"),
+			sdi_id=cstr(data.get("idSdi")) or None,
+			message=rows[0].get("statusDescription") or (None if text.strip().lower() in STATUSES else text),
+		)

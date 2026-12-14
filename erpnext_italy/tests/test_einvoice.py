@@ -1,11 +1,5 @@
-"""FatturaPA XML for RF19 invoices: formatting rules and the rendered document.
+"""FatturaPA XML for RF19 invoices: formatting rules and the rendered document."""
 
-Set FATTURAPA_XSD to the path of Schema_del_file_xml_FatturaPA_v1.2.2.xsd (with
-xmldsig-core-schema.xsd next to it, import pointed at the local file) to also
-validate the rendered XML against the schema.
-"""
-
-import os
 from xml.etree import ElementTree as ET
 
 from frappe.tests import UnitTestCase
@@ -21,6 +15,7 @@ from erpnext_italy.einvoice import (
 	strip_country,
 	summarize,
 )
+from erpnext_italy.fatturapa import FatturaPA
 
 LAW = "Art. 1, commi 54-89, L. 190/2014 - Regime forfettario"
 BOLLO_LAW = "Esclusa art. 15"
@@ -167,12 +162,8 @@ class TestRender(UnitTestCase):
 		self.assertIsNone(root.find(".//DatiBollo"))
 
 	def test_xsd(self):
-		path = os.environ.get("FATTURAPA_XSD")
-		if not path:
-			self.skipTest("FATTURAPA_XSD not set")
-		from lxml import etree
-
-		schema = etree.XMLSchema(etree.parse(path))
-		for data in (sample(), sample(type="TD04", bollo=None)):
-			doc = etree.fromstring(render(data))
-			self.assertTrue(schema.validate(doc), schema.error_log)
+		for version in ("1.9.1", "1.10"):
+			fattura = FatturaPA.for_version(version)
+			for data in (sample(), sample(type="TD04", bollo=None)):
+				with self.subTest(version=version, type=data["document"]["type"]):
+					self.assertEqual(fattura.errors(fattura.render(data)), [])

@@ -261,6 +261,19 @@ def get_custom_fields():
 				print_hide=1,
 				depends_on="original_e_invoice",
 			),
+			# written by erpnext_italy.sdi from the records of Fattura SDI
+			dict(
+				fieldname="sdi_status",
+				label="SDI Status",
+				fieldtype="Data",
+				insert_after="original_e_invoice_total",
+				read_only=1,
+				no_copy=1,
+				print_hide=1,
+				allow_on_submit=1,
+				in_standard_filter=1,
+				depends_on="sdi_status",
+			),
 		],
 	}
 
