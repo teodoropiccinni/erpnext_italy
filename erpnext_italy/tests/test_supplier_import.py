@@ -1,11 +1,22 @@
 """Import Supplier Invoice: reading the XML (fictitious data)."""
 
 import base64
+import os
+import tempfile
+import zipfile
 
 from bs4 import BeautifulSoup
 from frappe.tests import UnitTestCase
 
-from erpnext_italy.supplier_import import cassa_lines, decode_xml, document_total, vat_cost_account
+from erpnext_italy.supplier_import import (
+	cassa_lines,
+	decode_xml,
+	document_total,
+	fix_zero_quantity,
+	merge_zero_lines,
+	read_files,
+	vat_cost_account,
+)
 from erpnext_italy.utils.p7m import extract_xml_from_p7m, to_der
 
 CASSA = (
@@ -74,3 +85,39 @@ class TestSupplierImport(UnitTestCase):
 		self.assertEqual(extract_xml_from_p7m(base64.encodebytes(der)), payload)
 		pem = b"-----BEGIN PKCS7-----\n" + base64.encodebytes(der) + b"-----END PKCS7-----\n"
 		self.assertEqual(to_der(pem), der)
+
+	def test_zip_or_single_file(self):
+		with tempfile.TemporaryDirectory() as folder:
+			single, archive = os.path.join(folder, "a.xml"), os.path.join(folder, "a.zip")
+			with open(single, "wb") as f:
+				f.write(b"<A/>")
+			with zipfile.ZipFile(archive, "w") as zf:
+				zf.writestr("one.xml", b"<B/>")
+				zf.writestr("two.xml", b"<C/>")
+				zf.writestr("__MACOSX/._one.xml", b"x")
+			self.assertEqual([(n, read()) for n, read in read_files(single, "a.xml")], [("a.xml", b"<A/>")])
+			self.assertEqual(
+				[(n, read()) for n, read in read_files(archive, "a.zip")],
+				[("one.xml", b"<B/>"), ("two.xml", b"<C/>")],
+			)
+
+	def test_zero_quantity(self):
+		# a price with quantity 0 and total 0 must not become an amount
+		for item, total, is_return, expected in (
+			(dict(qty=0, rate=50), 0, False, dict(qty=1, rate=0)),
+			(dict(qty=0, rate=0), 12.5, False, dict(qty=1, rate=12.5)),
+			(dict(qty=0, rate=0), 12.5, True, dict(qty=-1, rate=12.5)),
+			(dict(qty=3, rate=5), 15, False, dict(qty=3, rate=5)),
+		):
+			with self.subTest(item=item, total=total):
+				fix_zero_quantity(item, total, is_return)
+				self.assertEqual(item, expected)
+
+	def test_zero_lines_become_description(self):
+		def line(text, rate):
+			return dict(description=text, qty=1, rate=rate)
+
+		merged = merge_zero_lines([line("intro", 0), line("A", 10), line("note", 0), line("A", 0), line("B", 5)])
+		self.assertEqual([(i["description"], i["rate"]) for i in merged], [("A\nintro\nnote", 10), ("B", 5)])
+		only_zero = [line("free", 0)]
+		self.assertEqual(merge_zero_lines(only_zero), only_zero)

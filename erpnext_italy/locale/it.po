@@ -337,3 +337,6 @@ msgstr "IVA indetraibile"
 
 msgid "Check before submitting: the invoice total is {0}, the XML total is {1}."
 msgstr "Da controllare prima di confermare: il totale della fattura è {0}, quello dell'XML è {1}."
+
+msgid "Attach the e-invoice file (.xml, .xml.p7m or a .zip of them) and save first."
+msgstr "Allega prima il file della fattura elettronica (.xml, .xml.p7m o uno .zip che li contiene) e salva."

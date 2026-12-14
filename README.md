@@ -43,8 +43,8 @@ what core lacks and changes core behaviour only through `regional_overrides`:
   default) returns take the first series starting with `NC-` (sales) or `NCA-`
   (purchases), or core's `-RET-` series. When off they follow the invoice series.
 
-**Import Supplier Invoice** (core) is extended for Italian companies: signed `.xml.p7m`
-files are imported; cassa previdenziale / rivalsa becomes an item line; for RF19 the VAT
+**Import Supplier Invoice** (core) is extended for Italian companies: lines worth 0 (notes) are
+added to the description of the line before; a single `.xml` can be attached instead of a zip; signed `.xml.p7m` files are imported; cassa previdenziale / rivalsa becomes an item line; for RF19 the VAT
 rows go to the expense account of the items (VAT is not deductible); the supplier's
 address gets its province; a comment on the draft and on the import warns when the
 invoice total differs from the XML. The signature is not verified (SDI already did).
