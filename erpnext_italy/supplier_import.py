@@ -7,6 +7,7 @@
 - regime forfettario: VAT is not deductible, so the VAT rows are posted to the expense
   account of the items. "Valuation and Total" is not enough: without a stock item ERPNext
   still posts the tax to its own account;
+- the VAT row shows its rate: core writes a fixed amount, whose rate is always 0;
 - lines worth 0 (notes) are added to the description of the line before: as items ERPNext
   refuses quantity 0 and replaces a rate of 0 with the item's price;
 - the due dates of the XML replace the default payment terms template;
@@ -105,6 +106,28 @@ def document_total(file_content) -> float | None:
 	return abs(flt(sum(flt(_text(r, "ImponibileImporto")) + flt(_text(r, "Imposta")) for r in summary), 2))
 
 
+def vat_rates(file_content) -> list[float]:
+	"""Rate of each VAT row, in the order core writes them."""
+	return [flt(_text(r, "AliquotaIVA")) for r in file_content.find_all("DatiRiepilogo") if r.find("AliquotaIVA")]
+
+
+def set_vat_rate(invoice, rates: list[float]):
+	"""With one rate for the whole invoice, calculate the VAT from it.
+
+	The amount in the XML wins: with several rates, or when ERPNext would calculate a
+	different VAT (rounding, base not equal to the lines), the fixed amount stays.
+	"""
+	if len(rates) != 1 or len(invoice.taxes) != 1 or not rates[0]:
+		return
+	row = invoice.taxes[0]
+	amount = flt(row.tax_amount, 2)
+	row.charge_type, row.rate = "On Net Total", rates[0]
+	invoice.calculate_taxes_and_totals()
+	if flt(row.tax_amount, 2) != amount:
+		row.charge_type, row.rate, row.tax_amount = "Actual", 0, amount
+		invoice.calculate_taxes_and_totals()
+
+
 def vat_cost_account(items) -> tuple[str | None, str | None]:
 	"""Expense account and cost center of the largest line."""
 	items = [row for row in items if row.get("expense_account")]
@@ -190,22 +213,26 @@ class ItalianImportSupplierInvoice(ImportSupplierInvoice):
 		if is_italian(self.company):
 			invoice = frappe.get_doc("Purchase Invoice", name)
 			keep_xml_due_dates(invoice)
-			self.post_vat_to_cost(invoice)
+			rates = vat_rates(file_content)
+			self.post_vat_to_cost(invoice, rates)
+			set_vat_rate(invoice, rates)
 			invoice.save()
 			set_supplier_province(invoice.supplier, file_content)
 			self.check_total(invoice, file_content)
 		return name
 
-	def post_vat_to_cost(self, invoice):
+	def post_vat_to_cost(self, invoice, rates):
 		if not is_forfettario(frappe.get_cached_value("Company", self.company, "fiscal_regime")):
 			return
 		account, cost_center = vat_cost_account(invoice.items)
 		if not account or not invoice.taxes:
 			return
-		for row in invoice.taxes:
+		for index, row in enumerate(invoice.taxes):
 			row.account_head = account
 			row.cost_center = cost_center
 			row.description = _("Non-deductible VAT")
+			if len(rates) == len(invoice.taxes):
+				row.description += f" {rates[index]:g}%"
 
 	def check_total(self, invoice, file_content):
 		expected = document_total(file_content)

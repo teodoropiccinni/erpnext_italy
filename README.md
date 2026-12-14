@@ -45,7 +45,8 @@ what core lacks and changes core behaviour only through `regional_overrides`:
 
 **Import Supplier Invoice** (core) is extended for Italian companies: lines worth 0 (notes) are
 added to the description of the line before; a single `.xml` can be attached instead of a zip; signed `.xml.p7m` files are imported; cassa previdenziale / rivalsa becomes an item line; for RF19 the VAT
-rows go to the expense account of the items (VAT is not deductible); the supplier's
+rows go to the expense account of the items (VAT is not deductible); with a single VAT rate
+the VAT row shows it, when it gives the same VAT as the XML (otherwise the fixed amount stays); the supplier's
 address gets its province; a comment on the draft and on the import warns when the
 invoice total differs from the XML. The signature is not verified (SDI already did).
 Files with several invoices in one XML (lotti) are not split: check the totals.

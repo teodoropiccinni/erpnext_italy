@@ -5,8 +5,10 @@ import os
 import tempfile
 import zipfile
 
+import frappe
 from bs4 import BeautifulSoup
 from frappe.tests import UnitTestCase
+from frappe.utils import flt
 
 from erpnext_italy.supplier_import import (
 	cassa_lines,
@@ -15,7 +17,9 @@ from erpnext_italy.supplier_import import (
 	fix_zero_quantity,
 	merge_zero_lines,
 	read_files,
+	set_vat_rate,
 	vat_cost_account,
+	vat_rates,
 )
 from erpnext_italy.utils.p7m import extract_xml_from_p7m, to_der
 
@@ -47,7 +51,36 @@ def signed(payload: bytes) -> bytes:
 	return cms.ContentInfo(dict(content_type="signed_data", content=data)).dump()
 
 
+class FakeInvoice:
+	def __init__(self, net, *amounts):
+		self.net = net
+		self.taxes = [frappe._dict(charge_type="Actual", rate=0, tax_amount=a) for a in amounts]
+
+	def calculate_taxes_and_totals(self):
+		for row in self.taxes:
+			if row.charge_type == "On Net Total":
+				row.tax_amount = flt(self.net * row.rate / 100, 2)
+
+
 class TestSupplierImport(UnitTestCase):
+	def test_vat_rates(self):
+		rows = "".join(f"<DatiRiepilogo><AliquotaIVA>{r}</AliquotaIVA></DatiRiepilogo>" for r in ("22.00", "0.00"))
+		self.assertEqual(vat_rates(soup(f"<A>{rows}</A>")), [22.0, 0.0])
+
+	def test_vat_rate_keeps_the_xml_amount(self):
+		for net, amounts, rates, expected in (
+			(29.9, [6.58], [22.0], [("On Net Total", 22.0, 6.58)]),
+			(-100, [-22.0], [22.0], [("On Net Total", 22.0, -22.0)]),
+			# rounded differently by the supplier
+			(29.9, [6.57], [22.0], [("Actual", 0, 6.57)]),
+			(150, [22.0, 5.0], [22.0, 10.0], [("Actual", 0, 22.0), ("Actual", 0, 5.0)]),
+			(300, [0], [0.0], [("Actual", 0, 0)]),
+		):
+			with self.subTest(net=net, amounts=amounts):
+				invoice = FakeInvoice(net, *amounts)
+				set_vat_rate(invoice, rates)
+				self.assertEqual([(r.charge_type, r.rate, r.tax_amount) for r in invoice.taxes], expected)
+
 	def test_cassa(self):
 		self.assertEqual(
 			cassa_lines(soup(CASSA)),
