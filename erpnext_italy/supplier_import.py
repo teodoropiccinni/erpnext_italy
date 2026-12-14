@@ -9,6 +9,7 @@
   still posts the tax to its own account;
 - lines worth 0 (notes) are added to the description of the line before: as items ERPNext
   refuses quantity 0 and replaces a rate of 0 with the item's price;
+- the due dates of the XML replace the default payment terms template;
 - the supplier's address gets its province;
 - a comment warns when the invoice does not match the total in the XML.
 """
@@ -188,7 +189,9 @@ class ItalianImportSupplierInvoice(ImportSupplierInvoice):
 		name = super().create_invoice_from_file(line, file_content, file_name)
 		if is_italian(self.company):
 			invoice = frappe.get_doc("Purchase Invoice", name)
+			keep_xml_due_dates(invoice)
 			self.post_vat_to_cost(invoice)
+			invoice.save()
 			set_supplier_province(invoice.supplier, file_content)
 			self.check_total(invoice, file_content)
 		return name
@@ -203,7 +206,6 @@ class ItalianImportSupplierInvoice(ImportSupplierInvoice):
 			row.account_head = account
 			row.cost_center = cost_center
 			row.description = _("Non-deductible VAT")
-		invoice.save()
 
 	def check_total(self, invoice, file_content):
 		expected = document_total(file_content)
@@ -215,6 +217,17 @@ class ItalianImportSupplierInvoice(ImportSupplierInvoice):
 		)
 		invoice.add_comment("Comment", message)
 		self.add_comment("Comment", f"{invoice.name} ({frappe.utils.escape_html(cstr(invoice.bill_no))}): {message}")
+
+
+def keep_xml_due_dates(invoice):
+	"""The payment schedule comes from the XML, not from the default terms template.
+
+	With a template that allocates payments by term, ERPNext refuses every payment of the
+	invoice, because the rows of the XML have no payment term.
+	"""
+	if invoice.get("payment_schedule"):
+		invoice.payment_terms_template = None
+		invoice.ignore_default_payment_terms_template = 1
 
 
 def set_supplier_province(supplier: str, file_content):
