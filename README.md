@@ -72,6 +72,20 @@ use (sending, receiving; one sender per company), reading times, environment and
 - Report *Riconciliazione fatture SDI*: downloaded invoices against ERPNext, both ways: in both,
   to check (other date or total), only on SDI, only in ERPNext.
 
+Where to find it, in the desk and through the API (`/api/v2`, with the user's permissions):
+
+| Function | Desk: *Fattura elettronica* in the ERPNext dock | API |
+|---|---|---|
+| Recipient code | Company → Details → *SDI* | `PUT document/Company/<name>`, field `sdi_recipient_code`; list: `method/erpnext_italy.intermediari.codici.get_intermediaries` |
+| Intermediaries | *SDI Intermediaries*, or Company → *SDI* | `document/Intermediario FatturaPA` |
+| Test, download | buttons of the intermediary | `POST document/Intermediario FatturaPA/<name>/method/test_connection`, `.../method/download` (`direction`: Incoming, Outgoing) |
+| Downloaded and sent files | *SDI Invoices* | `GET document/Fattura SDI` |
+| Drafts | buttons of *Fattura SDI* | `POST method/erpnext_italy.sdi.create_purchase_invoice`, `.create_sales_invoice` |
+| Send, status | Sales Invoice → *SDI* | `POST method/erpnext_italy.sdi.send_invoice`, `.check_status` (`docname`) |
+| Reconciliation | *SDI Reconciliation* | `method/frappe.desk.query_report.run` |
+
+The menu is the app's own *Sidebar* and *Dock* (`mount_on: erpnext`): a new DocType or report goes there too.
+
 | Class | Role |
 |---|---|
 | `intermediari.IntermediariFatturaPA` | abstract: sign-in, requests checked against the API schema of the provider (`intermediari/schemas/*.json`), limits, errors |

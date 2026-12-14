@@ -1,0 +1,24 @@
+{
+ "app": "erpnext_italy",
+ "creation": "2026-12-15 00:30:00",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "file-text",
+   "link_to": "Fattura elettronica",
+   "link_type": "Sidebar",
+   "title": "Fattura elettronica"
+  }
+ ],
+ "modified": "2026-12-15 00:30:00.000000",
+ "modified_by": "Administrator",
+ "mount_on": "erpnext",
+ "name": "erpnext_italy",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

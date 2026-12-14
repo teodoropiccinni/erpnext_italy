@@ -7,6 +7,7 @@ frappe.ui.form.on("Company", {
 
 	refresh(frm) {
 		show_intermediary(frm);
+		show_connections(frm);
 		if (frm.is_new()) return;
 
 		if (frm.doc.country === "Italy") {
@@ -107,6 +108,48 @@ function show_intermediary(frm) {
 			)
 		);
 	});
+}
+
+// SDI section: the intermediaries set up for this company
+async function show_connections(frm) {
+	const field = frm.fields_dict.sdi_intermediaries_html;
+	if (!field) return;
+	field.$wrapper.empty();
+	const doctype = "Intermediario FatturaPA";
+	if (frm.is_new() || frm.doc.country !== "Italy" || !frappe.model.can_read(doctype)) return;
+	const company = frm.doc.name;
+	const rows = await frappe.db.get_list(doctype, {
+		filters: { company },
+		fields: ["name", "provider", "environment", "enabled", "use_for_sending", "use_for_receiving", "next_read"],
+		order_by: "provider",
+	});
+	if (frm.doc.name !== company) return;
+
+	const esc = frappe.utils.escape_html;
+	const $box = $("<div class='form-group'>").appendTo(field.$wrapper.empty());
+	$("<label class='control-label'>").text(__("SDI Intermediaries")).appendTo($box);
+	for (const row of rows) {
+		const uses = [
+			__(row.environment),
+			row.use_for_sending && __("sending"),
+			row.use_for_receiving && __("receiving"),
+			row.enabled && row.next_read && __("next read {0}", [frappe.datetime.str_to_user(row.next_read)]),
+		].filter(Boolean);
+		$(`<div class="mb-2">
+			<a href="${frappe.utils.get_form_link(doctype, row.name)}">${esc(row.provider)}</a>
+			<span class="indicator-pill ${row.enabled ? "green" : "gray"}">${row.enabled ? __("Enabled") : __("Disabled")}</span>
+			<div class="text-muted small">${esc(uses.join(" · "))}</div>
+		</div>`).appendTo($box);
+	}
+	if (!rows.length) $("<p class='text-muted'>").text(__("No intermediary set up yet.")).appendTo($box);
+
+	const button = (label, action) =>
+		$("<button type='button' class='btn btn-xs btn-default mr-2'>").text(label).on("click", action).appendTo($box);
+	if (frappe.model.can_create(doctype)) button(__("Add Intermediary"), () => frappe.new_doc(doctype, { company }));
+	button(__("SDI Invoices"), () => frappe.set_route("List", "Fattura SDI", { company }));
+	button(__("SDI Reconciliation"), () =>
+		frappe.set_route("query-report", "Riconciliazione fatture SDI", { company })
+	);
 }
 
 function apply_cee_chart(frm) {

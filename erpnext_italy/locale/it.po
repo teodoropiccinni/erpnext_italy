@@ -715,3 +715,33 @@ msgstr "Intermediario: {0}. ERPNext non può ancora collegarsi."
 
 msgid "Set the SDI Recipient Code on the company to recognise its intermediary."
 msgstr "Imposta il codice destinatario SDI sull'azienda per riconoscere l'intermediario."
+
+msgid "SDI Invoices"
+msgstr "Fatture SDI"
+
+msgid "SDI Reconciliation"
+msgstr "Riconciliazione SDI"
+
+msgid "SDI Intermediaries"
+msgstr "Intermediari SDI"
+
+msgid "Import from File"
+msgstr "Importazione da file"
+
+msgid "Tax Reports"
+msgstr "Report fiscali"
+
+msgid "sending"
+msgstr "invio"
+
+msgid "receiving"
+msgstr "ricezione"
+
+msgid "next read {0}"
+msgstr "prossima lettura {0}"
+
+msgid "No intermediary set up yet."
+msgstr "Nessun intermediario configurato."
+
+msgid "Add Intermediary"
+msgstr "Aggiungi intermediario"

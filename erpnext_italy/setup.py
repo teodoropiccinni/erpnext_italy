@@ -23,19 +23,11 @@ def get_custom_fields():
 				print_hide=1,
 			),
 			dict(
-				fieldname="sdi_recipient_code",
-				label="SDI Recipient Code",
-				fieldtype="Autocomplete",
-				insert_after="legal_form",
-				print_hide=1,
-				description="The code (codice destinatario) given to the suppliers. Search by code or intermediary.",
-			),
-			dict(
 				fieldname="separate_credit_note_series",
 				label="Separate Numbering for Credit Notes",
 				fieldtype="Check",
 				default="1",
-				insert_after="sdi_recipient_code",
+				insert_after="legal_form",
 				print_hide=1,
 				description="Credit notes take their own series (NC- for customers, NCA- for suppliers). "
 				"When off, they take the next invoice number.",
@@ -59,12 +51,36 @@ def get_custom_fields():
 				print_hide=1,
 				description="Last posting date with this series.",
 			),
+			# ----- SDI -----
+			dict(
+				fieldname="sb_sdi",
+				label="SDI",
+				fieldtype="Section Break",
+				insert_after="liquidation_state",
+				depends_on="eval:doc.country === 'Italy'",
+				print_hide=1,
+			),
+			dict(
+				fieldname="sdi_recipient_code",
+				label="SDI Recipient Code",
+				fieldtype="Autocomplete",
+				insert_after="sb_sdi",
+				print_hide=1,
+				description="The code (codice destinatario) given to the suppliers. Search by code or intermediary.",
+			),
+			dict(fieldname="cb_sdi", fieldtype="Column Break", insert_after="sdi_recipient_code", print_hide=1),
+			dict(
+				fieldname="sdi_intermediaries_html",
+				fieldtype="HTML",
+				insert_after="cb_sdi",
+				print_hide=1,
+			),
 			# ----- Regime forfettario (shown only for RF19) -----
 			dict(
 				fieldname="sb_forfettario",
 				label="Regime Forfettario",
 				fieldtype="Section Break",
-				insert_after="liquidation_state",
+				insert_after="sdi_intermediaries_html",
 				depends_on=RF19,
 				collapsible=1,
 			),
