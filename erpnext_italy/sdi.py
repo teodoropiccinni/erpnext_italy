@@ -13,6 +13,7 @@ from erpnext_italy import intermediari as i
 from erpnext_italy.einvoice import strip_country
 from erpnext_italy.fatturapa import FatturaPA
 from erpnext_italy.intermediari import EsitoIncerto, IntermediarioError, IntermediariFatturaPA
+from erpnext_italy.intermediari.schedule import next_read
 
 SETTINGS = "Intermediario FatturaPA"
 LOG = "Fattura SDI"
@@ -27,15 +28,15 @@ VERIFY_MINUTES = 15
 MAX_PAGES = 40
 
 
-def get_settings(company: str):
-	"""The enabled intermediary of the company, or None."""
-	name = frappe.db.get_value(SETTINGS, {"company": company, "enabled": 1})
+def get_sender(company: str):
+	"""The provider that sends the invoices of the company, or None."""
+	name = frappe.db.get_value(SETTINGS, {"company": company, "enabled": 1, "use_for_sending": 1})
 	return frappe.get_doc(SETTINGS, name) if name else None
 
 
 def transmitter(company: str) -> str | None:
 	"""IdTrasmittente required by the intermediary of the company."""
-	provider = frappe.db.get_value(SETTINGS, {"company": company, "enabled": 1}, "provider")
+	provider = frappe.db.get_value(SETTINGS, {"company": company, "enabled": 1, "use_for_sending": 1}, "provider")
 	cls = IntermediariFatturaPA.providers().get(provider)
 	return cls.transmitter if cls else None
 
@@ -59,7 +60,7 @@ def form_info(docname: str) -> dict | None:
 	"""For the buttons of the Sales Invoice."""
 	doc = frappe.get_doc("Sales Invoice", docname)
 	doc.check_permission("read")
-	settings = get_settings(doc.company)
+	settings = get_sender(doc.company)
 	if not settings:
 		return None
 	record = issued_record(doc.name, settings.environment)
@@ -73,9 +74,9 @@ def form_info(docname: str) -> dict | None:
 def send_invoice(docname: str):
 	doc = frappe.get_doc("Sales Invoice", docname)
 	doc.check_permission("submit")
-	settings = get_settings(doc.company)
+	settings = get_sender(doc.company)
 	if not settings:
-		frappe.throw(_("Enable an {0} for company {1}.").format(_(SETTINGS), doc.company))
+		frappe.throw(_("No {0} is enabled for sending for company {1}.").format(_(SETTINGS), doc.company))
 	if doc.docstatus != 1:
 		frappe.throw(_("Submit the invoice first."))
 	if doc.get("original_e_invoice") or doc.get("is_opening") == "Yes":
@@ -213,10 +214,15 @@ def set_invoice_status(record):
 def check_status(docname: str):
 	doc = frappe.get_doc("Sales Invoice", docname)
 	doc.check_permission("submit")
-	settings = get_settings(doc.company)
-	if not settings:
-		frappe.throw(_("Enable an {0} for company {1}.").format(_(SETTINGS), doc.company))
-	update_statuses(settings, doc.name)
+	# the provider that sent it, even when another one sends now
+	used = frappe.get_all(
+		LOG,
+		filters={"reference_doctype": "Sales Invoice", "reference_name": doc.name, "direction": "Outgoing"},
+		pluck="provider",
+		distinct=True,
+	)
+	for name in frappe.get_all(SETTINGS, {"company": doc.company, "enabled": 1, "provider": ["in", used]}, pluck="name"):
+		update_statuses(frappe.get_doc(SETTINGS, name), doc.name)
 	return frappe.db.get_value("Sales Invoice", doc.name, "sdi_status")
 
 
@@ -265,20 +271,23 @@ def is_public_administration(record) -> bool:
 # ---------- download ----------
 
 
-def download(company: str, direction: str, user: str | None = None):
+def download(name: str, direction: str, user: str | None = None):
 	"""Background job: save the invoices the provider has and ERPNext does not."""
-	settings = get_settings(company)
-	if not settings:
+	settings = frappe.get_doc(SETTINGS, name)
+	if not settings.enabled:
 		return
 	count, error = 0, None
 	try:
 		provider = IntermediariFatturaPA.for_settings(settings)
 		source = provider.received if direction == "Incoming" else provider.sent
 
-		def known(file_name, provider_id):
-			common = dict(company=company, provider=settings.provider, environment=settings.environment, direction=direction)
+		def known(file_name, provider_id, sdi_id=None):
+			anywhere = dict(company=settings.company, environment=settings.environment, direction=direction)
+			common = dict(anywhere, provider=settings.provider)
 			return bool(
-				(file_name and frappe.db.exists(LOG, dict(common, provider_file_name=file_name)))
+				# two providers can have the same invoice: SDI gives it one identifier
+				(sdi_id and frappe.db.exists(LOG, dict(anywhere, sdi_id=sdi_id)))
+				or (file_name and frappe.db.exists(LOG, dict(common, provider_file_name=file_name)))
 				or (provider_id and frappe.db.exists(LOG, dict(common, provider_id=provider_id)))
 			)
 
@@ -421,7 +430,7 @@ def create_purchase_invoice(record: str):
 	frappe.has_permission("Purchase Invoice", "create", throw=True)
 	frappe.has_permission("Import Supplier Invoice", "create", throw=True)
 	record = _open_record(record, "Incoming")
-	settings = frappe.get_doc(SETTINGS, {"company": record.company})
+	settings = frappe.get_doc(SETTINGS, {"company": record.company, "provider": record.provider})
 	for field in ("item_code", "supplier_group", "tax_account", "buying_price_list"):
 		if not settings.get(field):
 			frappe.throw(
@@ -496,29 +505,47 @@ def sales_invoice_before_cancel(doc, method=None):
 		)
 
 
-def _each_automatic(run):
-	for name in frappe.get_all(SETTINGS, filters={"enabled": 1, "auto_sync": 1}, pluck="name"):
+# ---------- scheduled reads ----------
+
+
+def start_due_reads():
+	"""Every 5 minutes: queue the providers whose time has come.
+
+	`next_read` moves on before the job starts, so a read is never queued twice; a time
+	missed while the server was off is recovered once.
+	"""
+	now = now_datetime()
+	for name in frappe.get_all(SETTINGS, filters={"enabled": 1, "next_read": ["<=", now]}, pluck="name"):
 		settings = frappe.get_doc(SETTINGS, name)
-		try:
-			run(settings)
-		except Exception as e:
-			frappe.db.rollback()
-			settings.db_set("last_error", str(e) or type(e).__name__, update_modified=False)
-			if not isinstance(e, IntermediarioError):
-				frappe.log_error("SDI", reference_doctype=SETTINGS, reference_name=name)
-			frappe.db.commit()  # nosemgrep
+		settings.db_set("next_read", next_read(settings, now), update_modified=False)
+		frappe.enqueue(
+			"erpnext_italy.sdi.read",
+			queue="long",
+			timeout=3600,
+			job_id=f"sdi-read-{name}",
+			deduplicate=True,
+			enqueue_after_commit=True,
+			name=name,
+		)
 
 
-def hourly():
-	_each_automatic(update_statuses)
-
-
-def daily():
-	def run(settings):
-		download(settings.company, "Incoming")
-		# a failed sign-in is not tried again right away
-		failed = frappe.db.get_value(SETTINGS, settings.name, "last_error")
-		if not failed and IntermediariFatturaPA.for_settings(settings).lists_sent:
-			download(settings.company, "Outgoing")
-
-	_each_automatic(run)
+def read(name: str):
+	"""Background job: status of the sent invoices, then the new ones."""
+	settings = frappe.get_doc(SETTINGS, name)
+	if not settings.enabled:
+		return
+	try:
+		update_statuses(settings)
+	except Exception as e:
+		frappe.db.rollback()
+		if not isinstance(e, IntermediarioError):
+			frappe.log_error("SDI: status", reference_doctype=SETTINGS, reference_name=name)
+		settings.db_set("last_error", str(e) or type(e).__name__, update_modified=False)
+		frappe.db.commit()  # nosemgrep
+		return  # most likely the sign-in: not tried again right away
+	if settings.use_for_receiving:
+		download(name, "Incoming")
+		if frappe.db.get_value(SETTINGS, name, "last_error"):
+			return
+	if IntermediariFatturaPA.for_settings(settings).lists_sent:
+		download(name, "Outgoing")

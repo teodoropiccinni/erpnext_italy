@@ -89,6 +89,8 @@ class IntermediariFatturaPA(ABC):
 
 	# IdTrasmittente the provider asks for; None: the company's fiscal code
 	transmitter: str | None = None
+	# SDI recipient codes of the provider
+	recipient_codes: tuple[str, ...] = ()
 	# `updates` empties a queue: it needs all the open records, not one
 	uses_queue = False
 	# `sent` works: the invoices sent outside ERPNext can be downloaded
@@ -146,7 +148,7 @@ class IntermediariFatturaPA(ABC):
 
 	@abstractmethod
 	def received(self, since, known) -> "list[FileFattura]":
-		"""Yield the received invoices. `known(file_name, provider_id)` tells which to skip."""
+		"""Yield the received invoices. `known(file_name, provider_id, sdi_id)` tells which to skip."""
 
 	def confirm(self) -> bool:
 		"""After what `updates` / `received` gave has been saved. True: there may be more."""

@@ -51,8 +51,8 @@ address gets its province; a comment on the draft and on the import warns when t
 invoice total differs from the XML. The signature is not verified (SDI already did).
 Files with several invoices in one XML (lotti) are not split: check the totals.
 
-**SDI intermediaries** (`erpnext_italy.sdi`): one *Intermediario FatturaPA* per company holds
-provider, environment and credentials; every file sent or received is a *Fattura SDI*.
+**SDI intermediaries** (`erpnext_italy.sdi`): one *Intermediario FatturaPA* per company and provider holds
+use (sending, receiving; one sender per company), reading times, environment and credentials; every file sent or received is a *Fattura SDI*.
 
 - **Sending**: button *SDI → Send to SDI* on a submitted Sales Invoice, never automatic. The
   attempt is saved before the call; after an unclear answer (`To Verify`) the invoice cannot
@@ -62,7 +62,13 @@ provider, environment and credentials; every file sent or received is a *Fattura
   ERPNext already has (supplier tax ID, number, date). *Create Purchase Invoice* makes a
   draft through Import Supplier Invoice; *Create Sales Invoice* does it for invoices sent
   with the provider's own panel (Aruba only).
-- *Update Automatically*: status every hour; every night the new invoices, received and (Aruba) sent.
+- *Read from SDI*, for each provider: by hand, every X hours, or every day at set times (site time
+  zone). A read updates the status of the sent invoices and downloads the new ones, received and
+  (Aruba) sent. A cron every 5 minutes starts the reads that are due.
+- *SDI Recipient Code* on Company: search by code or name in a list of about 100 intermediaries
+  (`intermediari/codici_sdi.json`). The code tells which intermediary the company uses; a new
+  *Intermediario FatturaPA* proposes the matching provider, or says that it is not integrated.
+  No official list exists: it comes from third-party lists, so codes outside it are accepted.
 - Report *Riconciliazione fatture SDI*: downloaded invoices against ERPNext, both ways: in both,
   to check (other date or total), only on SDI, only in ERPNext.
 

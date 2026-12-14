@@ -34,6 +34,7 @@ PAGE_SIZE = 100
 class Aruba(i.IntermediariFatturaPA):
 	name = "Aruba"
 	schema_name = "aruba"
+	recipient_codes = ("KRRH6B9",)
 	lists_sent = True
 	transmitter = "01879020517"  # Aruba PEC S.p.A., checked on upload (error 0094)
 
@@ -93,7 +94,7 @@ class Aruba(i.IntermediariFatturaPA):
 
 	def received(self, since, known):
 		for row in self._list("findReceived", since):
-			if known(row["filename"], cstr(row.get("id"))):
+			if known(row["filename"], cstr(row.get("id")), cstr(row.get("idSdi"))):
 				continue
 			data = self.call("getReceivedUnsigned", query=dict(filename=row["filename"]))
 			self._check(data)
@@ -101,7 +102,7 @@ class Aruba(i.IntermediariFatturaPA):
 
 	def sent(self, since, known):
 		for row in self._list("findSent", since):
-			if known(row["filename"], cstr(row.get("id"))):
+			if known(row["filename"], cstr(row.get("id")), cstr(row.get("idSdi"))):
 				continue
 			data = self.call("getSentByFilename", query=dict(filename=row["filename"]))
 			self._check(data)

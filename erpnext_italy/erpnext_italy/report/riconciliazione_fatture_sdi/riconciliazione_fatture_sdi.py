@@ -137,13 +137,19 @@ def execute(filters=None):
 
 
 def get_message(filters) -> str:
-	settings = frappe.db.get_value(
-		"Intermediario FatturaPA", {"company": filters.company}, ["last_sync", "sync_from"], as_dict=True
+	rows = frappe.get_all(
+		"Intermediario FatturaPA",
+		filters={"company": filters.company, "last_sync": ["is", "set"]},
+		fields=["provider", "last_sync", "sync_from", "last_error"],
 	)
-	if not settings or not settings.last_sync:
+	if not rows:
 		return _("Nothing downloaded yet: use Download on the Intermediario FatturaPA.")
-	return _("Last download {0}, invoices from {1}.").format(
-		frappe.utils.format_datetime(settings.last_sync), formatdate(settings.sync_from)
+	return "<br>".join(
+		_("{0}: last download {1}, invoices from {2}.").format(
+			row.provider, frappe.utils.format_datetime(row.last_sync), formatdate(row.sync_from)
+		)
+		+ (" ⚠️ " + frappe.utils.escape_html(row.last_error) if row.last_error else "")
+		for row in rows
 	)
 
 

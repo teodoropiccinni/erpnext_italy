@@ -23,11 +23,19 @@ def get_custom_fields():
 				print_hide=1,
 			),
 			dict(
+				fieldname="sdi_recipient_code",
+				label="SDI Recipient Code",
+				fieldtype="Autocomplete",
+				insert_after="legal_form",
+				print_hide=1,
+				description="The code (codice destinatario) given to the suppliers. Search by code or intermediary.",
+			),
+			dict(
 				fieldname="separate_credit_note_series",
 				label="Separate Numbering for Credit Notes",
 				fieldtype="Check",
 				default="1",
-				insert_after="legal_form",
+				insert_after="sdi_recipient_code",
 				print_hide=1,
 				description="Credit notes take their own series (NC- for customers, NCA- for suppliers). "
 				"When off, they take the next invoice number.",

@@ -109,7 +109,7 @@ class TestIntermediari(UnitTestCase):
 			answer(dict(errorCode=None, unsignedFile=base64.b64encode(b"<F/>").decode())),
 			answer(dict(errorCode="0000", last=True, content=[])),
 		)
-		files = list(aruba.received("2026-01-01", lambda name, _id: name == "old.xml"))
+		files = list(aruba.received("2026-01-01", lambda name, _id, _sdi: name == "old.xml"))
 		self.assertEqual([(f.file_name, f.content, f.status) for f in files], [("new.xml.p7m", b"<F/>", i.RECEIVED)])
 		self.assertEqual(self.calls[0][2]["params"]["vatcodeReceiver"], "01234567890")
 		self.assertEqual(self.calls[0][2]["params"]["startDate"], "2026-01-01T00:00:00.000Z")

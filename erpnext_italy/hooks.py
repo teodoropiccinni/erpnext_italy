@@ -23,13 +23,18 @@ after_migrate = "erpnext_italy.install.after_migrate"
 # Regime forfettario configurator (Company) and invoice automation
 # ----------------------------------------------------------------
 
-doctype_js = {"Company": "public/js/company.js", "Sales Invoice": "public/js/sales_invoice.js"}
+doctype_js = {
+	"Company": ["public/js/codici_sdi.js", "public/js/company.js"],
+	"Intermediario FatturaPA": "public/js/codici_sdi.js",
+	"Sales Invoice": "public/js/sales_invoice.js",
+}
 
 doc_events = {
 	"Company": {
 		"validate": [
 			"erpnext_italy.forfettario.validate_company",
 			"erpnext_italy.societa.validate_company",
+			"erpnext_italy.intermediari.codici.validate_company",
 		],
 	},
 	# after core's set_state_code
@@ -67,8 +72,8 @@ override_whitelisted_methods = {
 
 # SDI intermediaries: status of sent invoices, received invoices (never sends)
 scheduler_events = {
-	"hourly_long": ["erpnext_italy.sdi.hourly"],
-	"daily_long": ["erpnext_italy.sdi.daily"],
+	# each provider has its own times: this only starts the reads that are due
+	"cron": {"*/5 * * * *": ["erpnext_italy.sdi.start_due_reads"]},
 }
 
 # Regional overrides

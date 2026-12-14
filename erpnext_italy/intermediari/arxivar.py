@@ -56,6 +56,7 @@ def status_of(notification: dict) -> str | None:
 class Arxivar(i.IntermediariFatturaPA):
 	name = "Arxivar IX-FE"
 	schema_name = "arxivar"
+	recipient_codes = ("A4707H7",)
 	uses_queue = True
 
 	def __init__(self, settings):
@@ -124,7 +125,7 @@ class Arxivar(i.IntermediariFatturaPA):
 	def received(self, since, known):
 		for row in self._notifications("Reception", "reception_subscription"):
 			uid = row.get("invoiceUID")
-			if row.get("notificationType") != "TAKEN_OVER" or known(None, uid):
+			if row.get("notificationType") != "TAKEN_OVER" or known(None, uid, row.get("exchangeSystemUID")):
 				continue
 			content = self.call("GetReceptionInvoiceFileUnwrapped", path=dict(self._unit, invoiceUID=uid), raw=True)
 			yield FileFattura(f"{uid}.xml", content, provider_id=uid, sdi_id=row.get("exchangeSystemUID"))

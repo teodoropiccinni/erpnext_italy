@@ -631,3 +631,87 @@ msgstr "Ancora nessun dato: usa Scarica su Intermediario FatturaPA."
 
 msgid "Last download {0}, invoices from {1}."
 msgstr "Ultimo scaricamento {0}, fatture dal {1}."
+
+msgid "Use for Sending"
+msgstr "Usa per l'invio"
+
+msgid "Use for Receiving"
+msgstr "Usa per la ricezione"
+
+msgid "Only one provider per company can send."
+msgstr "Per ogni azienda può inviare un solo intermediario."
+
+msgid "Read from SDI"
+msgstr "Lettura da SDI"
+
+msgid "Manually"
+msgstr "Manuale"
+
+msgid "Every X Hours"
+msgstr "Ogni X ore"
+
+msgid "Every Day at Set Times"
+msgstr "Ogni giorno a orari fissi"
+
+msgid "New invoices, and the status of those sent. Invoices are never sent automatically."
+msgstr "Nuove fatture e stato di quelle inviate. Le fatture non vengono mai inviate automaticamente."
+
+msgid "Hours Between Reads"
+msgstr "Ore tra una lettura e l'altra"
+
+msgid "From 1 to 24."
+msgstr "Da 1 a 24."
+
+msgid "Times"
+msgstr "Orari"
+
+msgid "24-hour format, separated by commas: 08:00, 13:30, 19:00"
+msgstr "Formato 24 ore, separati da virgole: 08:00, 13:30, 19:00"
+
+msgid "Next Read"
+msgstr "Prossima lettura"
+
+msgid "{0} already sends the invoices of this company."
+msgstr "{0} invia già le fatture di questa azienda."
+
+msgid "Hours Between Reads must be from 1 to 24."
+msgstr "Le ore tra una lettura e l'altra devono essere da 1 a 24."
+
+msgid "{0} is not a time: write it as 08:30."
+msgstr "{0} non è un orario: scrivilo come 08:30."
+
+msgid "Enter at least one time, e.g. 08:00, 13:30."
+msgstr "Inserisci almeno un orario, ad esempio 08:00, 13:30."
+
+msgid "No {0} is enabled for sending for company {1}."
+msgstr "Nessun {0} è attivo per l'invio per l'azienda {1}."
+
+msgid "{0}: last download {1}, invoices from {2}."
+msgstr "{0}: ultimo scaricamento {1}, fatture dal {2}."
+
+msgid "SDI Recipient Code"
+msgstr "Codice destinatario SDI"
+
+msgid "The code (codice destinatario) given to the suppliers. Search by code or intermediary."
+msgstr "Il codice destinatario comunicato ai fornitori. Cerca per codice o per intermediario."
+
+msgid "The SDI recipient code has 7 letters or digits: {0}."
+msgstr "Il codice destinatario SDI ha 7 lettere o cifre: {0}."
+
+msgid "No intermediary: the invoices arrive by PEC or in the tax portal."
+msgstr "Nessun intermediario: le fatture arrivano via PEC o nel cassetto fiscale."
+
+msgid "Code {0} is not in the list: it may still be valid."
+msgstr "Il codice {0} non è nell'elenco: può comunque essere valido."
+
+msgid "{0} (the sources disagree)"
+msgstr "{0} (le fonti non concordano)"
+
+msgid "Intermediary: {0}. ERPNext can connect to it as {1}."
+msgstr "Intermediario: {0}. ERPNext può collegarsi: scegli {1}."
+
+msgid "Intermediary: {0}. ERPNext cannot connect to it yet."
+msgstr "Intermediario: {0}. ERPNext non può ancora collegarsi."
+
+msgid "Set the SDI Recipient Code on the company to recognise its intermediary."
+msgstr "Imposta il codice destinatario SDI sull'azienda per riconoscere l'intermediario."

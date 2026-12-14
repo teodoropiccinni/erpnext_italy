@@ -6,6 +6,7 @@ frappe.ui.form.on("Company", {
 	},
 
 	refresh(frm) {
+		show_intermediary(frm);
 		if (frm.is_new()) return;
 
 		if (frm.doc.country === "Italy") {
@@ -77,11 +78,36 @@ frappe.ui.form.on("Company", {
 		);
 	},
 
+	sdi_recipient_code(frm) {
+		show_intermediary(frm);
+	},
+
 	ateco_code(frm) {
 		// let the server fill the coefficient from the new code on save
 		if (frm.doc.ateco_code) frm.set_value("forfettario_coefficient", 0);
 	},
 });
+
+function show_intermediary(frm) {
+	const field = frm.fields_dict.sdi_recipient_code;
+	if (!field || frm.doc.country !== "Italy") return;
+	// the list is not complete: a code outside it is accepted
+	field.df.ignore_validation = 1;
+	erpnext_italy.intermediaries().then((rows) => {
+		// the control finds the value by its label: the code keeps the labels unique
+		field.set_data(rows.map((r) => ({ value: r.code, label: `${r.code} – ${r.name}` })));
+		if (field.awesomplete) field.awesomplete.maxItems = rows.length;
+		if (field.$input && !field.$input.is(":focus")) field.set_formatted_input(frm.doc.sdi_recipient_code);
+		const code = (frm.doc.sdi_recipient_code || "").trim().toUpperCase();
+		const row = rows.find((r) => r.code === code);
+		field.set_description(
+			frappe.utils.escape_html(
+				erpnext_italy.intermediary_message(code, row) ||
+					__("The code (codice destinatario) given to the suppliers. Search by code or intermediary.")
+			)
+		);
+	});
+}
 
 function apply_cee_chart(frm) {
 	frappe
