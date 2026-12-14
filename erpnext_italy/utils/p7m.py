@@ -6,8 +6,21 @@ This module extracts the inner XML payload without verifying the signature chain
 which is intentional: Italian law allows import even with expired certificates.
 """
 
+import base64
+
 import frappe
 from frappe import _
+
+
+def to_der(data: bytes) -> bytes:
+	"""Some signing tools write the .p7m in Base64 (with or without PEM lines)."""
+	if data[:1] == b"\x30":
+		return data
+	body = b"".join(line.strip() for line in data.splitlines() if not line.startswith(b"-----"))
+	try:
+		return base64.b64decode(body, validate=True)
+	except ValueError:
+		return data
 
 
 def extract_xml_from_p7m(p7m_bytes: bytes) -> bytes:
@@ -32,7 +45,7 @@ def extract_xml_from_p7m(p7m_bytes: bytes) -> bytes:
 		)
 
 	try:
-		content_info = asn1_cms.ContentInfo.load(p7m_bytes)
+		content_info = asn1_cms.ContentInfo.load(to_der(p7m_bytes))
 
 		if content_info["content_type"].native != "signed_data":
 			frappe.throw(
@@ -51,10 +64,8 @@ def extract_xml_from_p7m(p7m_bytes: bytes) -> bytes:
 				title=_("Errore P7M"),
 			)
 
-		# For id-data content type the eContent is an OctetString; .parsed gives the
-		# OctetString object and .native returns the raw bytes.
-		inner = econtent.parsed
-		xml_bytes = inner.native if hasattr(inner, "native") else bytes(inner)
+		# bytes() of the OctetString is its content, also when it is split in chunks
+		xml_bytes = bytes(econtent)
 
 		if not xml_bytes:
 			frappe.throw(

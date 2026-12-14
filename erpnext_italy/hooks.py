@@ -51,6 +51,11 @@ doc_events = {
 	},
 }
 
+# Import Supplier Invoice: signed files, cassa, VAT as cost (RF19), province, total check
+extend_doctype_class = {
+	"Import Supplier Invoice": "erpnext_italy.supplier_import.ItalianImportSupplierInvoice",
+}
+
 # Sales Invoice "Generate E-Invoice" button: Italian companies get erpnext_italy.einvoice
 override_whitelisted_methods = {
 	"erpnext.regional.italy.utils.generate_single_invoice": "erpnext_italy.einvoice.generate_single_invoice",

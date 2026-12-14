@@ -25,6 +25,7 @@ e-invoice twice, and duplicate DocType names break `install-app`). It adds
 what core lacks and changes core behaviour only through `regional_overrides`:
 
 - `erpnext_italy.utils.p7m`: extract the FatturaPA XML from signed `.xml.p7m` files
+- `erpnext_italy.supplier_import`: extends core's *Import Supplier Invoice* (see below)
 - `after_install` / `after_migrate`: re-run core's Italian custom-field setup when an
   Italian company exists
 
@@ -41,6 +42,13 @@ what core lacks and changes core behaviour only through `regional_overrides`:
 - **Credit note numbers**: with Company → *Separate Numbering for Credit Notes* (on by
   default) returns take the first series starting with `NC-` (sales) or `NCA-`
   (purchases), or core's `-RET-` series. When off they follow the invoice series.
+
+**Import Supplier Invoice** (core) is extended for Italian companies: signed `.xml.p7m`
+files are imported; cassa previdenziale / rivalsa becomes an item line; for RF19 the VAT
+rows go to the expense account of the items (VAT is not deductible); the supplier's
+address gets its province; a comment on the draft and on the import warns when the
+invoice total differs from the XML. The signature is not verified (SDI already did).
+Files with several invoices in one XML (lotti) are not split: check the totals.
 
 #### Regime forfettario (RF19)
 

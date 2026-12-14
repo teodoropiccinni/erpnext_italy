@@ -331,3 +331,9 @@ msgstr "Numerazione separata per le note di credito"
 
 msgid "Credit notes take their own series (NC- for customers, NCA- for suppliers). When off, they take the next invoice number."
 msgstr "Le note di credito usano una serie propria (NC- per i clienti, NCA- per i fornitori). Se disattivato, prendono il numero successivo delle fatture."
+
+msgid "Non-deductible VAT"
+msgstr "IVA indetraibile"
+
+msgid "Check before submitting: the invoice total is {0}, the XML total is {1}."
+msgstr "Da controllare prima di confermare: il totale della fattura è {0}, quello dell'XML è {1}."
