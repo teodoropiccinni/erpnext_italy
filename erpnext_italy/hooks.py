@@ -29,6 +29,11 @@ doctype_js = {
 	"Sales Invoice": "public/js/sales_invoice.js",
 }
 
+doctype_list_js = {
+	"Sales Invoice": "public/js/invoice_list.js",
+	"Purchase Invoice": "public/js/invoice_list.js",
+}
+
 doc_events = {
 	"Company": {
 		"validate": [
