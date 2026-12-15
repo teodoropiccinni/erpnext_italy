@@ -334,6 +334,27 @@ def extend_natura_options():
 			)
 
 
+def label_payment_code():
+	"""Core's field is labelled just "Code", at the end of the form: say what it is for."""
+	for doctype in ("Mode of Payment", "Payment Schedule"):
+		if frappe.get_meta(doctype).get_field("mode_of_payment_code"):
+			for prop, value, kind in (
+				("label", "E-Invoice Payment Code", "Data"),
+				("description", "ModalitaPagamento of the e-invoice (MP01-MP23).", "Text"),
+			):
+				make_property_setter(
+					doctype, "mode_of_payment_code", prop, value, kind, validate_fields_for_doctype=False
+				)
+	make_property_setter(
+		"Mode of Payment", "mode_of_payment_code", "in_list_view", "1", "Check", validate_fields_for_doctype=False
+	)
+
+
 def setup():
+	from erpnext_italy.payment import set_standard_codes
+
 	make_custom_fields()
 	extend_natura_options()
+	if frappe.db.exists("Company", {"country": "Italy"}):
+		label_payment_code()
+		set_standard_codes()

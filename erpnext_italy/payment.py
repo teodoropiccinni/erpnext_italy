@@ -12,6 +12,28 @@ from erpnext_italy.forfettario import code
 
 BANK_TRANSFER = "MP05"
 
+# ERPNext's standard Modes of Payment -> ModalitaPagamento of the e-invoice
+STANDARD_CODES = {
+	"Cash": "MP01",  # Contanti
+	"Cheque": "MP02",  # Assegno
+	"Bank Draft": "MP03",  # Assegno circolare
+	"Wire Transfer": "MP05",  # Bonifico
+	"Credit Card": "MP08",  # Carta di pagamento
+}
+
+
+def set_standard_codes():
+	"""Give the standard Modes of Payment their e-invoice code; a code already set is kept."""
+	field = frappe.get_meta("Mode of Payment").get_field("mode_of_payment_code")
+	if not field:
+		return
+	options = [o for o in (field.options or "").split("\n") if o]
+	for name, mp in STANDARD_CODES.items():
+		option = next((o for o in options if code(o) == mp), None)
+		current = frappe.db.get_value("Mode of Payment", name, ["name", "mode_of_payment_code"], as_dict=True)
+		if option and current and not current.mode_of_payment_code:
+			frappe.db.set_value("Mode of Payment", name, "mode_of_payment_code", option)
+
 
 def needs_default(mode_code, bank_account, bank_account_company, company) -> bool:
 	"""Bank transfer rows without an account, or with the account of another company

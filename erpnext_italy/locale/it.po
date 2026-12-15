@@ -611,6 +611,15 @@ msgstr "{0}: manca {1}."
 msgid "Aruba {0}: this account cannot use the Aruba web services. They work for Premium accounts and for Base accounts that delegated a Premium one: upgrade to Premium or add the delegation in the Aruba panel. Meanwhile, download the invoices from the Aruba panel and load them with Import Sales Invoice / Import Supplier Invoice."
 msgstr "Aruba {0}: questa utenza non può usare i Web Services di Aruba. Funzionano con le utenze Premium e con le utenze Base che hanno delegato una Premium: passa a Premium o aggiungi la delega nel pannello Aruba. Nel frattempo scarica le fatture dal pannello Aruba e caricale con Importa fatture di vendita / Importa fatture fornitore."
 
+msgid "E-Invoice Payment Code"
+msgstr "Codice pagamento fattura elettronica"
+
+msgid "ModalitaPagamento of the e-invoice (MP01-MP23)."
+msgstr "ModalitaPagamento della fattura elettronica (MP01-MP23)."
+
+msgid "Mode of Payment"
+msgstr "Modalità di pagamento"
+
 msgid "Import from XML / ZIP"
 msgstr "Importa da XML / ZIP"
 

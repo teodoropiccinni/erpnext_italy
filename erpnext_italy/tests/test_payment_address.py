@@ -27,3 +27,32 @@ class TestDefaultBankAccount(UnitTestCase):
 
 	def test_account_of_another_company_is_replaced(self):
 		self.assertTrue(needs_default("MP05-Bonifico", "Bank B", "B", "A"))
+
+
+class TestStandardCodes(UnitTestCase):
+	def test_codes_exist_in_the_field(self):
+		"""Every default is one of the options of core's field."""
+		from unittest.mock import patch
+
+		import frappe
+
+		from erpnext_italy.payment import STANDARD_CODES, set_standard_codes
+
+		options = "\n".join(f"MP{n:02d}-x" for n in range(1, 24))
+		field = frappe._dict(options=options)
+		rows = {"Cash": None, "Cheque": "MP02-x", "Credit Card": None}  # Bank Draft, Wire Transfer missing
+		saved = {}
+		meta = frappe._dict(get_field=lambda _f: field)
+
+		def get_value(_dt, name, _fields, as_dict=False):
+			return frappe._dict(name=name, mode_of_payment_code=rows[name]) if name in rows else None
+
+		with (
+			patch("frappe.get_meta", return_value=meta),
+			patch("frappe.db.get_value", get_value),
+			patch("frappe.db.set_value", lambda _dt, name, _f, value: saved.__setitem__(name, value)),
+		):
+			set_standard_codes()
+		# a code already set is kept, missing records are skipped
+		self.assertEqual(saved, {"Cash": "MP01-x", "Credit Card": "MP08-x"})
+		self.assertEqual(len(set(STANDARD_CODES.values())), len(STANDARD_CODES))
