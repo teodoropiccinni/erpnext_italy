@@ -608,6 +608,9 @@ msgstr "{0}: risposta illeggibile."
 msgid "{0}: {1} is missing."
 msgstr "{0}: manca {1}."
 
+msgid "Aruba {0}: this account cannot use the Aruba web services. They work for Premium accounts and for Base accounts that delegated a Premium one: upgrade to Premium or add the delegation in the Aruba panel. Meanwhile, download the invoices from the Aruba panel and load them with Import Sales Invoice / Import Supplier Invoice."
+msgstr "Aruba {0}: questa utenza non può usare i Web Services di Aruba. Funzionano con le utenze Premium e con le utenze Base che hanno delegato una Premium: passa a Premium o aggiungi la delega nel pannello Aruba. Nel frattempo scarica le fatture dal pannello Aruba e caricale con Importa fatture di vendita / Importa fatture fornitore."
+
 msgid "Signed in as {0} ({1}), valid until {2}."
 msgstr "Accesso riuscito come {0} ({1}), valido fino al {2}."
 

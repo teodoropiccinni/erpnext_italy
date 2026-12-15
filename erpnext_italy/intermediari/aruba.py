@@ -28,7 +28,21 @@ STATUSES = {
 OK = ("0000", "", None)
 # generic error, error while saving, file already sent: it may be in their system
 UNCLEAR = ("0001", "0013", "0034")
+# the web services are for Premium accounts and the Base accounts that delegated one:
+# a Base account alone signs in, then every invoice call answers 0093
+NO_DELEGATION = "0093"
 PAGE_SIZE = 100
+
+
+def error_text(code, text):
+	if code == NO_DELEGATION:
+		return _(
+			"Aruba {0}: this account cannot use the Aruba web services. They work for Premium accounts and "
+			"for Base accounts that delegated a Premium one: upgrade to Premium or add the delegation in "
+			"the Aruba panel. Meanwhile, download the invoices from the Aruba panel and load them with "
+			"Import Sales Invoice / Import Supplier Invoice."
+		).format(code)
+	return f"Aruba {code}: {text}"
 
 
 class Aruba(i.IntermediariFatturaPA):
@@ -58,6 +72,8 @@ class Aruba(i.IntermediariFatturaPA):
 		status = data.get("accountStatus") or {}
 		if status.get("expired"):
 			raise IntermediarioError(_("The Aruba account has expired or is suspended."))
+		# signing in is not enough: the invoice calls also need a Premium account or its delegation
+		self._check(self.call("findSent", query=self._query("findSent", 1, 1, None)))
 		return _("Signed in as {0} ({1}), valid until {2}.").format(
 			data.get("userDescription") or "", data.get("vatCode") or "", status.get("expirationDate") or "-"
 		)
@@ -66,7 +82,7 @@ class Aruba(i.IntermediariFatturaPA):
 		data = self.call("uploadInvoice", body=dict(dataFile=base64.b64encode(xml).decode()))
 		code, text = data.get("errorCode"), cstr(data.get("errorDescription"))
 		if code not in OK:
-			raise (EsitoIncerto if code in UNCLEAR else IntermediarioError)(f"Aruba {code}: {text}")
+			raise (EsitoIncerto if code in UNCLEAR else IntermediarioError)(error_text(code, text))
 		if not data.get("uploadFileName"):
 			raise EsitoIncerto(_("Aruba gave no file name. {0}").format(text))
 		return Aggiornamento(i.TAKEN_OVER, file_name=data["uploadFileName"], message=text)
@@ -112,24 +128,24 @@ class Aruba(i.IntermediariFatturaPA):
 
 	def _check(self, data):
 		if data.get("errorCode") not in OK:
-			raise IntermediarioError(f"Aruba {data['errorCode']}: {cstr(data.get('errorDescription'))}")
+			raise IntermediarioError(error_text(data["errorCode"], cstr(data.get("errorDescription"))))
+
+	def _query(self, operation, page, size, since):
+		side = "Sender" if operation == "findSent" else "Receiver"
+		return {
+			"username": self.settings.username,
+			"page": page,
+			"size": size,
+			"startDate": get_datetime(since).strftime("%Y-%m-%dT%H:%M:%S.000Z") if since else None,
+			# mandatory for Premium accounts
+			f"country{side}": "IT",
+			f"vatcode{side}": strip_country(self.settings.tax_id, "IT"),
+		}
 
 	def _list(self, operation, since):
-		side = "Sender" if operation == "findSent" else "Receiver"
 		page = 1
 		while True:
-			data = self.call(
-				operation,
-				query={
-					"username": self.settings.username,
-					"page": page,
-					"size": PAGE_SIZE,
-					"startDate": get_datetime(since).strftime("%Y-%m-%dT%H:%M:%S.000Z") if since else None,
-					# mandatory for Premium accounts
-					f"country{side}": "IT",
-					f"vatcode{side}": strip_country(self.settings.tax_id, "IT"),
-				},
-			)
+			data = self.call(operation, query=self._query(operation, page, PAGE_SIZE, since))
 			self._check(data)
 			yield from data.get("content") or []
 			if data.get("last", True) or not data.get("content"):

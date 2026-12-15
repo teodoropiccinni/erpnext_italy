@@ -95,9 +95,24 @@ class TestIntermediari(UnitTestCase):
 
 	def test_expired_token_is_renewed_once(self):
 		with patch.object(IntermediariFatturaPA, "clear_token") as clear:
-			self.provider("Aruba", answer({}, 401), answer(dict(vatCode="01234567890"))).test()
+			self.provider(
+				"Aruba", answer({}, 401), answer(dict(vatCode="01234567890")), answer(dict(errorCode="0000"))
+			).test()
 			self.assertEqual(clear.call_count, 1)
 			self.assertRaises(IntermediarioError, self.provider("Aruba", answer({}, 401), answer({}, 401)).test)
+
+	def test_aruba_without_delegation(self):
+		"""A Base account signs in, then every invoice call answers 0093: the test must say so."""
+		no_delegation = dict(errorCode="0093", errorDescription="Errore deleghe utente")
+		aruba = self.provider("Aruba", answer(dict(vatCode="01234567890")), answer(no_delegation))
+		with self.assertRaises(IntermediarioError) as error:
+			aruba.test()
+		self.assertIn("Premium", str(error.exception))
+		self.assertEqual(self.calls[1][1].rsplit("/", 2)[-2:], ["out", "findByUsername"])
+		self.assertEqual(self.calls[1][2]["params"]["size"], 1)
+		with self.assertRaises(IntermediarioError) as error:
+			list(self.provider("Aruba", answer(no_delegation)).sent("2026-01-01", lambda *a: False))
+		self.assertIn("Premium", str(error.exception))
 
 	def test_aruba_received(self):
 		def row(name):
