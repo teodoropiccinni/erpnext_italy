@@ -191,7 +191,17 @@ DatiBollo when VAT-free lines (N1, N2, N3.5, N3.6, N4, N5, N7) exceed 77.47, REA
   Settlement entries (vouchers posting to 3300606) are left out of the period.
 - *Stima imposte IRES e IRAP*: profit before taxes from the GL, IRES 24%, IRAP 3.9% on
   A − B plus non-deductible items, advances paid, balance and next year's advances.
-  An estimate: no tax adjustments.
+  An estimate: no tax adjustments. CEE chart only.
+- *Situazione contabile* (any chart, menu *Fattura elettronica → Tax Reports*): the trial
+  balance "a sezioni contrapposte" as Italian accounting programs print it. Stato
+  patrimoniale (Attività | Passività, balances up to the To Date) and Conto economico
+  (Costi | Ricavi, movements in the period), each account on the side of its balance:
+  a fondo ammortamento is printed among the passività, a mastro can appear on both sides.
+  Utile or perdita d'esercizio close both sections; Period Closing Vouchers of the period are
+  left out; results of earlier years never closed get their own line. Filters: company,
+  dates, levels (1 mastro, 2 conto, 3 sottoconto), accounts with zero balance. The print
+  (Print / PDF) keeps the two columns. API: `GET /api/method/frappe.desk.query_report.run`
+  with `report_name=Situazione contabile` and `filters={"company": …, "from_date": …, "to_date": …}`.
 
 #### Piano dei conti CEE
 
@@ -203,11 +213,40 @@ professionals (titolare equity, Erario c/imposta sostitutiva, rivalsa INPS and
 stamp duty charged to customers, `Rimborsi spesa` for HRMS expense claims).
 
 ERPNext lists chart templates only from its own folder, so it is applied from
-the Company form: **Create → Apply Italian CEE Chart of Accounts**
-(`erpnext_italy.chart.apply_chart`). Like the Chart of Accounts Importer it works
+the Company form: **Create → Apply Italian Chart of Accounts**, then choose the chart
+(`erpnext_italy.chart.apply_chart(company, chart)`; `list_charts(company)` lists them).
+Like the Chart of Accounts Importer it works
 only before the company's first accounting document; it replaces the accounts,
 sets every company default by account number (and the forfettario accounts for
-RF19), and rebuilds the forfettario tax template.
+RF19), and rebuilds the forfettario tax template. The chart used is kept in
+Company → *Italian Chart of Accounts* (empty on companies set up before: CEE).
+
+#### Piano dei conti eBridge (Buffetti)
+
+`erpnext_italy/charts/it_ebridge.json`: the numbering of eBridge, the Buffetti
+accounting program many commercialisti use, so their *situazione contabile* and
+ERPNext's speak the same codes: mastro / conto / sottoconto, e.g. `29/15/54
+Consulenze Tecniche`, `4/20/104 F.do amm.autovetture`. 232 accounts for società di
+capitali in the ordinary VAT regime (not offered to RF19 companies). Customers and
+suppliers are the single ledgers `9/5 CLIENTI` and `22/5 FORNITORI`, as in eBridge,
+with the parties in ERPNext. Sottoconti numbered 9001 and up are not eBridge codes: they are
+added because ERPNext needs them (VAT on sales and purchases, stock, in-transit and
+opening accounts, advances, services received not billed); rename them to the
+commercialista's code when there is one.
+
+The app finds accounts by CEE number (VAT templates, ritenuta category, *Liquidazione
+periodica IVA*); the chart's `number_map` gives the eBridge account for each of them:
+
+| Role | CEE | eBridge |
+|---|---|---|
+| IVA su vendite | 3300605 | 23/115/9001 |
+| IVA su acquisti | 1220304 | 11/45/9001 |
+| Liquidazione IVA (Erario c/IVA) | 3300606 | 23/115/1 |
+| Split payment (+ / −) | 3300609 / 3300610 | 23/115/9002 / 23/115/9003 |
+| Ritenute da versare | 3300602 | 23/115/5 |
+| Acconti IRES / IRAP | 1220305 / 1220306 | 11/45/9002 / 11/45/9003 |
+
+*Stima imposte IRES e IRAP* reads CEE groups and does not run on this chart.
 
 ### Installation
 

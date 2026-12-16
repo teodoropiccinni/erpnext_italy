@@ -766,3 +766,51 @@ msgstr "Applica rivalsa e bollo sui preventivi"
 
 msgid "Quotations get the same rivalsa, 0% VAT and stamp duty rows as the invoices."
 msgstr "I preventivi ricevono le stesse righe di rivalsa, IVA 0% e bollo delle fatture."
+
+msgid "Apply Italian Chart of Accounts"
+msgstr "Applica piano dei conti italiano"
+
+msgid "Italian Chart of Accounts"
+msgstr "Piano dei conti italiano"
+
+msgid "Set by Create > Apply Italian Chart of Accounts. it_cee: CEE chart (artt. 2424-2425 c.c.); it_ebridge: mastro / conto / sottoconto as in eBridge (Buffetti)."
+msgstr "Impostato da Crea > Applica piano dei conti italiano. it_cee: piano CEE (artt. 2424-2425 c.c.); it_ebridge: mastro / conto / sottoconto come in eBridge (Buffetti)."
+
+msgid "The {0} accounts of {1} are replaced. Tax templates and account defaults of this company are rebuilt."
+msgstr "I {0} conti di {1} vengono sostituiti. I modelli fiscali e i conti predefiniti della società vengono ricreati."
+
+msgid "No Italian chart of accounts fits the fiscal regime of this company."
+msgstr "Nessun piano dei conti italiano è adatto al regime fiscale di questa società."
+
+msgid "The chart {0} is not meant for the fiscal regime {1}."
+msgstr "Il piano {0} non è previsto per il regime fiscale {1}."
+
+msgid "Apply"
+msgstr "Applica"
+
+msgid "Levels"
+msgstr "Livelli"
+
+msgid "1 - Mastro"
+msgstr "1 - Mastro"
+
+msgid "2 - Conto"
+msgstr "2 - Conto"
+
+msgid "3 - Sottoconto"
+msgstr "3 - Sottoconto"
+
+msgid "Show Accounts with Zero Balance"
+msgstr "Mostra conti a saldo zero"
+
+msgid "Attività / Costi"
+msgstr "Attività / Costi"
+
+msgid "Passività / Ricavi"
+msgstr "Passività / Ricavi"
+
+msgid "Printed on {0}"
+msgstr "Stampato il {0}"
+
+msgid "Situazione contabile"
+msgstr "Situazione contabile"

@@ -1,0 +1,975 @@
+{
+ "country_code": "it",
+ "name": "Italia - Piano dei conti eBridge (Buffetti)",
+ "description": "Piano dei conti a mastro / conto / sottoconto (es. 29/15/54) come nella contabilità eBridge del commercialista, per società di capitali in regime IVA ordinario. I sottoconti 9001 e seguenti sono aggiunti per ERPNext (IVA, magazzino, conti transitori, anticipi).",
+ "regimes_not": [
+  "RF19"
+ ],
+ "company_defaults": {
+  "default_receivable_account": "9/5",
+  "default_payable_account": "22/5",
+  "default_income_account": "44/15/1",
+  "default_expense_account": "29/15/65",
+  "default_cash_account": "15/15/1",
+  "default_bank_account": "15/5/1",
+  "round_off_account": "38/5/26",
+  "round_off_for_opening": "91/5/9001",
+  "write_off_account": "38/5/9001",
+  "exchange_gain_loss_account": "39/5/9001",
+  "unrealized_exchange_gain_loss_account": "39/5/9001",
+  "unrealized_profit_loss_account": "91/5/9002",
+  "default_deferred_revenue_account": "25/10/1",
+  "default_deferred_expense_account": "16/10/1",
+  "disposal_account": "47/5/9001",
+  "depreciation_expense_account": "35/10/10",
+  "accumulated_depreciation_account": "4/15/102",
+  "capital_work_in_progress_account": "4/20/9001",
+  "asset_received_but_not_billed": "23/65/9002",
+  "stock_received_but_not_billed": "23/65/3",
+  "service_received_but_not_billed": "23/65/9001",
+  "default_provisional_account": "23/65/9001",
+  "default_inventory_account": "7/5/9001",
+  "stock_adjustment_account": "27/5/9001",
+  "default_discount_account": "44/15/9001",
+  "default_advance_received_account": "23/135/9001",
+  "default_advance_paid_account": "11/65/9001",
+  "default_expense_claim_payable_account": "23/135/9002",
+  "default_payroll_payable_account": "23/135/11",
+  "expenses_included_in_valuation": "27/5/9002",
+  "expenses_included_in_asset_valuation": "27/5/9003"
+ },
+ "number_map": {
+  "3300605": "23/115/9001",
+  "1220304": "11/45/9001",
+  "3300606": "23/115/1",
+  "3300609": "23/115/9002",
+  "3300610": "23/115/9003",
+  "3300602": "23/115/5",
+  "1220305": "11/45/9002",
+  "1220306": "11/45/9003"
+ },
+ "tree": {
+  "Attività": {
+   "root_type": "Asset",
+   "IMMOBILIZZAZIONI IMMATERIALI": {
+    "account_number": "3",
+    "is_group": 1,
+    "DIRITTI BREVETTO E UTILIZZAZIONE": {
+     "account_number": "3/15",
+     "is_group": 1,
+     "Programmi software in proprieta'": {
+      "account_number": "3/15/4",
+      "account_type": "Fixed Asset"
+     },
+     "F.do amm.software in proprieta'": {
+      "account_number": "3/15/104",
+      "account_type": "Accumulated Depreciation"
+     }
+    }
+   },
+   "IMMOBILIZZAZIONI MATERIALI": {
+    "account_number": "4",
+    "is_group": 1,
+    "IMPIANTI E MACCHINARIO": {
+     "account_number": "4/10",
+     "is_group": 1,
+     "Impianti generici e specifici": {
+      "account_number": "4/10/1",
+      "account_type": "Fixed Asset"
+     },
+     "Macchinari": {
+      "account_number": "4/10/2",
+      "account_type": "Fixed Asset"
+     },
+     "F.do amm.imp.generici/specifici": {
+      "account_number": "4/10/101",
+      "account_type": "Accumulated Depreciation"
+     },
+     "F.do amm.macchinari": {
+      "account_number": "4/10/102",
+      "account_type": "Accumulated Depreciation"
+     }
+    },
+    "ATTREZZATURE INDUSTR.E COMMERCIALI": {
+     "account_number": "4/15",
+     "is_group": 1,
+     "Attrezzatura varia e minuta": {
+      "account_number": "4/15/2",
+      "account_type": "Fixed Asset"
+     },
+     "F.do amm.attrezz.varia e minuta": {
+      "account_number": "4/15/102",
+      "account_type": "Accumulated Depreciation"
+     }
+    },
+    "ALTRI BENI MATERIALI": {
+     "account_number": "4/20",
+     "is_group": 1,
+     "Mobili e macchine ord.d'ufficio": {
+      "account_number": "4/20/1",
+      "account_type": "Fixed Asset"
+     },
+     "Macchine ufficio elettroniche": {
+      "account_number": "4/20/2",
+      "account_type": "Fixed Asset"
+     },
+     "Autovetture": {
+      "account_number": "4/20/4",
+      "account_type": "Fixed Asset"
+     },
+     "Autocarri": {
+      "account_number": "4/20/5",
+      "account_type": "Fixed Asset"
+     },
+     "F.do amm.mob.e macch.ord.d'ufficio": {
+      "account_number": "4/20/101",
+      "account_type": "Accumulated Depreciation"
+     },
+     "F.do amm.macchine ufficio elettron": {
+      "account_number": "4/20/102",
+      "account_type": "Accumulated Depreciation"
+     },
+     "F.do amm.autovetture": {
+      "account_number": "4/20/104",
+      "account_type": "Accumulated Depreciation"
+     },
+     "F.do amm.autocarri": {
+      "account_number": "4/20/105",
+      "account_type": "Accumulated Depreciation"
+     },
+     "Immobilizzazioni materiali in corso e acconti": {
+      "account_number": "4/20/9001",
+      "account_type": "Capital Work in Progress"
+     }
+    }
+   },
+   "IMMOBILIZZAZIONI FINANZIARIE": {
+    "account_number": "5",
+    "is_group": 1,
+    "ALTRI TITOLI": {
+     "account_number": "5/65",
+     "is_group": 1,
+     "Titoli e polizze di investimento": {
+      "account_number": "5/65/1"
+     }
+    }
+   },
+   "RIMANENZE": {
+    "account_number": "7",
+    "is_group": 1,
+    "RIMANENZE DI MAGAZZINO": {
+     "account_number": "7/5",
+     "is_group": 1,
+     "Merci e materiali c/rimanenze": {
+      "account_number": "7/5/9001",
+      "account_type": "Stock"
+     }
+    }
+   },
+   "CLIENTI": {
+    "account_number": "9",
+    "is_group": 1,
+    "CLIENTI": {
+     "account_number": "9/5",
+     "account_type": "Receivable"
+    }
+   },
+   "CREDITI DELL'ATTIVO CIRCOLANTE": {
+    "account_number": "11",
+    "is_group": 1,
+    "ALTRI CRED.V/CLIENTI ENTRO 12 MESI": {
+     "account_number": "11/5",
+     "is_group": 1,
+     "Eff.att.all'incasso e allo sconto": {
+      "account_number": "11/5/2"
+     },
+     "Fatture da emettere": {
+      "account_number": "11/5/5"
+     },
+     "F.do sval.crediti entro 12 mesi": {
+      "account_number": "11/5/101"
+     }
+    },
+    "CREDITI TRIBUTARI ENTRO 12 MESI": {
+     "account_number": "11/45",
+     "is_group": 1,
+     "Erario c/IVA": {
+      "account_number": "11/45/1",
+      "account_type": "Tax"
+     },
+     "Credito imposta invest. L.178/2020": {
+      "account_number": "11/45/18"
+     },
+     "IVA su acquisti": {
+      "account_number": "11/45/9001",
+      "account_type": "Tax"
+     },
+     "Erario c/acconti IRES": {
+      "account_number": "11/45/9002"
+     },
+     "Erario c/acconti IRAP": {
+      "account_number": "11/45/9003"
+     }
+    },
+    "CREDITI VERSO ALTRI ENTRO 12 MESI": {
+     "account_number": "11/65",
+     "is_group": 1,
+     "Crediti v/INAIL": {
+      "account_number": "11/65/9"
+     },
+     "Arrotondamenti in busta paga": {
+      "account_number": "11/65/5001"
+     },
+     "Credito contributo Legge Sabatini": {
+      "account_number": "11/65/5006"
+     },
+     "Fornitori c/anticipi": {
+      "account_number": "11/65/9001",
+      "account_type": "Payable"
+     }
+    }
+   },
+   "DISPONIBILITA' LIQUIDE": {
+    "account_number": "15",
+    "is_group": 1,
+    "DEPOSITI BANCARI E POSTALI": {
+     "account_number": "15/5",
+     "is_group": 1,
+     "Banca c/c": {
+      "account_number": "15/5/1",
+      "account_type": "Bank"
+     }
+    },
+    "DENARO E VALORI IN CASSA": {
+     "account_number": "15/15",
+     "is_group": 1,
+     "Cassa Euro": {
+      "account_number": "15/15/1",
+      "account_type": "Cash"
+     }
+    }
+   },
+   "RATEI E RISCONTI ATTIVI": {
+    "account_number": "16",
+    "is_group": 1,
+    "RISCONTI ATTIVI": {
+     "account_number": "16/10",
+     "is_group": 1,
+     "Risconti attivi": {
+      "account_number": "16/10/1"
+     }
+    }
+   },
+   "CONTI TRANSITORI": {
+    "account_number": "90",
+    "is_group": 1,
+    "CONTI TRANSITORI": {
+     "account_number": "90/5",
+     "is_group": 1,
+     "Apertura temporanea": {
+      "account_number": "90/5/9001",
+      "account_type": "Temporary"
+     }
+    }
+   }
+  },
+  "Passività": {
+   "root_type": "Liability",
+   "TFR LAVORO SUBORDINATO": {
+    "account_number": "21",
+    "is_group": 1,
+    "TFR LAVORO SUBORDINATO": {
+     "account_number": "21/5",
+     "is_group": 1,
+     "Debiti x TFR": {
+      "account_number": "21/5/1"
+     }
+    }
+   },
+   "FORNITORI": {
+    "account_number": "22",
+    "is_group": 1,
+    "FORNITORI": {
+     "account_number": "22/5",
+     "account_type": "Payable"
+    }
+   },
+   "DEBITI": {
+    "account_number": "23",
+    "is_group": 1,
+    "DEBITI VERSO BANCHE ENTRO 12 MESI": {
+     "account_number": "23/35",
+     "is_group": 1,
+     "Finanziam.da banche entro 12 mesi": {
+      "account_number": "23/35/3"
+     }
+    },
+    "DEBITI VERSO BANCHE OLTRE 12 MESI": {
+     "account_number": "23/40",
+     "is_group": 1,
+     "Mutui e finanziamenti oltre 12 mesi": {
+      "account_number": "23/40/1"
+     }
+    },
+    "ALTRI DEB.V/FORNITORI ENTRO 12 MESI": {
+     "account_number": "23/65",
+     "is_group": 1,
+     "Fatture da ricevere entro 12 mesi": {
+      "account_number": "23/65/3",
+      "account_type": "Stock Received But Not Billed"
+     },
+     "Servizi ricevuti da fatturare": {
+      "account_number": "23/65/9001",
+      "account_type": "Service Received But Not Billed"
+     },
+     "Beni strumentali ricevuti da fatturare": {
+      "account_number": "23/65/9002",
+      "account_type": "Asset Received But Not Billed"
+     }
+    },
+    "DEBITI TRIBUTARI ENTRO 12 MESI": {
+     "account_number": "23/115",
+     "is_group": 1,
+     "Erario c/IVA": {
+      "account_number": "23/115/1",
+      "account_type": "Tax"
+     },
+     "Erario c/ritenute irpef dipendenti": {
+      "account_number": "23/115/4"
+     },
+     "Erario c/rit.irpef redd.lav.auton.": {
+      "account_number": "23/115/5"
+     },
+     "Debito per IRES": {
+      "account_number": "23/115/9"
+     },
+     "Debito per IRAP": {
+      "account_number": "23/115/10"
+     },
+     "IVA su vendite": {
+      "account_number": "23/115/9001",
+      "account_type": "Tax"
+     },
+     "IVA in scissione dei pagamenti": {
+      "account_number": "23/115/9002",
+      "account_type": "Tax"
+     },
+     "IVA in scissione dei pagamenti a carico dell'ente": {
+      "account_number": "23/115/9003",
+      "account_type": "Tax"
+     }
+    },
+    "DEBITI PREVID./ASSIC. ENTRO 12 MESI": {
+     "account_number": "23/125",
+     "is_group": 1,
+     "Deb.v/INPS per dipend.entro 12 mes": {
+      "account_number": "23/125/1"
+     }
+    },
+    "ALTRI DEBITI ENTRO 12 MESI": {
+     "account_number": "23/135",
+     "is_group": 1,
+     "Debiti v/personale": {
+      "account_number": "23/135/11",
+      "account_type": "Payable"
+     },
+     "Clienti c/anticipi": {
+      "account_number": "23/135/9001",
+      "account_type": "Receivable"
+     },
+     "Debiti per rimborsi spese": {
+      "account_number": "23/135/9002",
+      "account_type": "Payable"
+     }
+    }
+   },
+   "RATEI E RISCONTI PASSIVI": {
+    "account_number": "25",
+    "is_group": 1,
+    "RISCONTI PASSIVI": {
+     "account_number": "25/10",
+     "is_group": 1,
+     "Risconti passivi": {
+      "account_number": "25/10/1"
+     }
+    }
+   },
+   "CONTI TRANSITORI PASSIVI": {
+    "account_number": "91",
+    "is_group": 1,
+    "CONTI TRANSITORI PASSIVI": {
+     "account_number": "91/5",
+     "is_group": 1,
+     "Arrotondamenti di apertura": {
+      "account_number": "91/5/9001",
+      "account_type": "Round Off for Opening"
+     },
+     "Utili/perdite non realizzati": {
+      "account_number": "91/5/9002"
+     }
+    }
+   }
+  },
+  "Capitale e riserve": {
+   "root_type": "Equity",
+   "PATRIMONIO NETTO": {
+    "account_number": "18",
+    "is_group": 1,
+    "CAPITALE": {
+     "account_number": "18/5",
+     "is_group": 1,
+     "Capitale sociale": {
+      "account_number": "18/5/4",
+      "account_type": "Equity"
+     }
+    },
+    "RISERVA LEGALE": {
+     "account_number": "18/20",
+     "is_group": 1,
+     "Riserva legale": {
+      "account_number": "18/20/1",
+      "account_type": "Equity"
+     }
+    },
+    "RISERVE STATUTARIE": {
+     "account_number": "18/25",
+     "is_group": 1,
+     "Riserve statutarie": {
+      "account_number": "18/25/1",
+      "account_type": "Equity"
+     }
+    },
+    "UTILI E PERDITE PORTATI A NUOVO": {
+     "account_number": "18/40",
+     "is_group": 1,
+     "Utili portati a nuovo": {
+      "account_number": "18/40/1",
+      "account_type": "Equity"
+     },
+     "Utile (perdita) dell'esercizio": {
+      "account_number": "18/40/9001",
+      "account_type": "Equity"
+     }
+    }
+   }
+  },
+  "Ricavi": {
+   "root_type": "Income",
+   "RICAVI DELLE VENDITE E DELLE PREST.": {
+    "account_number": "44",
+    "is_group": 1,
+    "RICAVI DELLE VENDITE": {
+     "account_number": "44/5",
+     "is_group": 1,
+     "Ricavi delle vendite": {
+      "account_number": "44/5/9001",
+      "account_type": "Income Account"
+     }
+    },
+    "RICAVI DELLE PRESTAZIONI": {
+     "account_number": "44/15",
+     "is_group": 1,
+     "Prestazioni di servizi": {
+      "account_number": "44/15/1",
+      "account_type": "Income Account"
+     },
+     "Sconti e abbuoni su ricavi": {
+      "account_number": "44/15/9001",
+      "account_type": "Income Account"
+     }
+    }
+   },
+   "ALTRI RICAVI E PROVENTI": {
+    "account_number": "47",
+    "is_group": 1,
+    "ALTRI RICAVI E PROVENTI": {
+     "account_number": "47/5",
+     "is_group": 1,
+     "Rimborso spese bolli": {
+      "account_number": "47/5/9",
+      "account_type": "Income Account"
+     },
+     "Arrotondamenti attivi": {
+      "account_number": "47/5/15",
+      "account_type": "Income Account"
+     },
+     "Sopravv.attive ordinarie rateizz.": {
+      "account_number": "47/5/19",
+      "account_type": "Income Account"
+     },
+     "Contr.c/impianti invest.L.178/2020": {
+      "account_number": "47/5/42",
+      "account_type": "Income Account"
+     },
+     "Contrib.scambio GSE": {
+      "account_number": "47/5/5001",
+      "account_type": "Income Account"
+     },
+     "Plusvalenze e minusvalenze da cespiti": {
+      "account_number": "47/5/9001",
+      "account_type": "Income Account"
+     }
+    }
+   },
+   "ALTRI PROVENTI FINANZIARI": {
+    "account_number": "49",
+    "is_group": 1,
+    "ALTRI PROVENTI FINANZIARI": {
+     "account_number": "49/5",
+     "is_group": 1,
+     "Contributi c/interessi Sabatini": {
+      "account_number": "49/5/15",
+      "account_type": "Income Account"
+     },
+     "Interessi da depositi bancari": {
+      "account_number": "49/5/20",
+      "account_type": "Income Account"
+     },
+     "Interessi attivi su titoli": {
+      "account_number": "49/5/5001",
+      "account_type": "Income Account"
+     }
+    }
+   }
+  },
+  "Costi": {
+   "root_type": "Expense",
+   "COSTI MAT.PRIME,SUSS.,CONSUMO,MERCI": {
+    "account_number": "27",
+    "is_group": 1,
+    "ACQUISTI DIVERSI": {
+     "account_number": "27/5",
+     "is_group": 1,
+     "Materie prime": {
+      "account_number": "27/5/1",
+      "account_type": "Cost of Goods Sold"
+     },
+     "Indumenti di lavoro": {
+      "account_number": "27/5/20",
+      "account_type": "Expense Account"
+     },
+     "Acquisti vari indeducibili": {
+      "account_number": "27/5/32",
+      "account_type": "Expense Account"
+     },
+     "Materiali di consumo": {
+      "account_number": "27/5/35",
+      "account_type": "Expense Account"
+     },
+     "Variazione delle rimanenze": {
+      "account_number": "27/5/9001",
+      "account_type": "Stock Adjustment"
+     },
+     "Oneri accessori inclusi nella valorizzazione": {
+      "account_number": "27/5/9002",
+      "account_type": "Expenses Included In Valuation"
+     },
+     "Oneri accessori inclusi nel valore dei cespiti": {
+      "account_number": "27/5/9003",
+      "account_type": "Expenses Included In Asset Valuation"
+     }
+    }
+   },
+   "COSTI PER SERVIZI": {
+    "account_number": "29",
+    "is_group": 1,
+    "COSTI PER SERVIZI (INDUSTRIALI)": {
+     "account_number": "29/5",
+     "is_group": 1,
+     "Spese di trasporto su acquisti": {
+      "account_number": "29/5/1",
+      "account_type": "Expense Account"
+     },
+     "Energia elettrica uso industriale": {
+      "account_number": "29/5/11",
+      "account_type": "Expense Account"
+     },
+     "Spese metano": {
+      "account_number": "29/5/12",
+      "account_type": "Expense Account"
+     },
+     "Servizi vari deducibili": {
+      "account_number": "29/5/16",
+      "account_type": "Expense Account"
+     }
+    },
+    "COSTI PER SERVIZI (COMMERCIALI)": {
+     "account_number": "29/10",
+     "is_group": 1,
+     "Spese rappresentanza (ded. 75%)": {
+      "account_number": "29/10/18",
+      "account_type": "Expense Account"
+     }
+    },
+    "COSTI PER SERVIZI (GENERALI)": {
+     "account_number": "29/15",
+     "is_group": 1,
+     "Assicurazioni autocarri": {
+      "account_number": "29/15/6",
+      "account_type": "Expense Account"
+     },
+     "Assicurazioni diverse": {
+      "account_number": "29/15/7",
+      "account_type": "Expense Account"
+     },
+     "Sp.viaggio,vitto,all.dipend.ded.": {
+      "account_number": "29/15/8",
+      "account_type": "Expense Account"
+     },
+     "Sp.viaggio,vitto,all.dipend.ded.75": {
+      "account_number": "29/15/10",
+      "account_type": "Expense Account"
+     },
+     "Manut./ripar.autocarri propri": {
+      "account_number": "29/15/22",
+      "account_type": "Expense Account"
+     },
+     "Manut./ripar.impianti e macchinari": {
+      "account_number": "29/15/24",
+      "account_type": "Expense Account"
+     },
+     "Manut./ripar.fabbricati": {
+      "account_number": "29/15/26",
+      "account_type": "Expense Account"
+     },
+     "Pedaggi autostradali deducibili": {
+      "account_number": "29/15/30",
+      "account_type": "Expense Account"
+     },
+     "Emolum.soci amministr.soc.capitali": {
+      "account_number": "29/15/35",
+      "account_type": "Expense Account"
+     },
+     "Emolumento sindaco": {
+      "account_number": "29/15/40",
+      "account_type": "Expense Account"
+     },
+     "Spese telefoniche (deducibili 80%)": {
+      "account_number": "29/15/45",
+      "account_type": "Expense Account"
+     },
+     "Spese bancarie": {
+      "account_number": "29/15/47",
+      "account_type": "Expense Account"
+     },
+     "Bolli e spese incasso": {
+      "account_number": "29/15/49",
+      "account_type": "Expense Account"
+     },
+     "Spese legali e notarili": {
+      "account_number": "29/15/52",
+      "account_type": "Expense Account"
+     },
+     "Spese x consulenze": {
+      "account_number": "29/15/53",
+      "account_type": "Expense Account"
+     },
+     "Consulenze Tecniche": {
+      "account_number": "29/15/54",
+      "account_type": "Expense Account"
+     },
+     "Spese per consulenza del lavoro": {
+      "account_number": "29/15/55",
+      "account_type": "Expense Account"
+     },
+     "Visite ed esami medici per dipend.": {
+      "account_number": "29/15/57",
+      "account_type": "Expense Account"
+     },
+     "Spese aggiornamento e formaz.pers.": {
+      "account_number": "29/15/58",
+      "account_type": "Expense Account"
+     },
+     "Servizi e spese di pulizia": {
+      "account_number": "29/15/64",
+      "account_type": "Expense Account"
+     },
+     "Serv.vari gener.e amministr.ded.": {
+      "account_number": "29/15/65",
+      "account_type": "Expense Account"
+     },
+     "Altre spese documentate inded.": {
+      "account_number": "29/15/84",
+      "account_type": "Expense Account"
+     },
+     "Canoni di assistenza": {
+      "account_number": "29/15/90",
+      "account_type": "Expense Account"
+     },
+     "Assicur.autovetture (ded. 20%)": {
+      "account_number": "29/15/92",
+      "account_type": "Expense Account"
+     },
+     "Manut./ripar.autov.proprie(ded.20%": {
+      "account_number": "29/15/94",
+      "account_type": "Expense Account"
+     },
+     "Carbur./lubrific.autovett.(ded.20%": {
+      "account_number": "29/15/105",
+      "account_type": "Expense Account"
+     },
+     "Carburanti/lubrificanti autocarri": {
+      "account_number": "29/15/110",
+      "account_type": "Expense Account"
+     },
+     "Canoni Software": {
+      "account_number": "29/15/1001",
+      "account_type": "Expense Account"
+     },
+     "Servizi per la produzione": {
+      "account_number": "29/15/5001",
+      "account_type": "Expense Account"
+     },
+     "Smaltimento rifiuti": {
+      "account_number": "29/15/5002",
+      "account_type": "Expense Account"
+     },
+     "Servizi telematici": {
+      "account_number": "29/15/5003",
+      "account_type": "Expense Account"
+     },
+     "Prestazioni di servizi": {
+      "account_number": "29/15/5004",
+      "account_type": "Expense Account"
+     },
+     "Soste e parcheggi": {
+      "account_number": "29/15/5007",
+      "account_type": "Expense Account"
+     },
+     "Canone di manutenzione": {
+      "account_number": "29/15/5008",
+      "account_type": "Expense Account"
+     },
+     "Rimborsi spesa": {
+      "account_number": "29/15/9001",
+      "account_type": "Expense Account"
+     }
+    }
+   },
+   "COSTI PER GODIMENTO BENI DI TERZI": {
+    "account_number": "31",
+    "is_group": 1,
+    "LEASING,LOCAZIONI,NOLEGGI,LICENZE": {
+     "account_number": "31/5",
+     "is_group": 1,
+     "Locazione": {
+      "account_number": "31/5/3",
+      "account_type": "Expense Account"
+     },
+     "Canoni noleggio": {
+      "account_number": "31/5/25",
+      "account_type": "Expense Account"
+     }
+    }
+   },
+   "COSTI PER IL PERSONALE": {
+    "account_number": "33",
+    "is_group": 1,
+    "SALARI E STIPENDI": {
+     "account_number": "33/5",
+     "is_group": 1,
+     "Salari e stipendi": {
+      "account_number": "33/5/1",
+      "account_type": "Expense Account"
+     }
+    },
+    "ONERI SOCIALI": {
+     "account_number": "33/10",
+     "is_group": 1,
+     "Contributi assic.obblig.contro inf": {
+      "account_number": "33/10/1",
+      "account_type": "Expense Account"
+     },
+     "Oneri sociali:INPS": {
+      "account_number": "33/10/99",
+      "account_type": "Expense Account"
+     }
+    },
+    "TRATTAMENTO DI FINE RAPPORTO": {
+     "account_number": "33/15",
+     "is_group": 1,
+     "Accant. fondo TFR altri dipendenti": {
+      "account_number": "33/15/3",
+      "account_type": "Expense Account"
+     },
+     "TFR corrisposto ad altri dipendenti": {
+      "account_number": "33/15/6",
+      "account_type": "Expense Account"
+     }
+    }
+   },
+   "AMMORTAMENTI E SVALUTAZIONI": {
+    "account_number": "35",
+    "is_group": 1,
+    "AMMORTAMENTO IMMOBILIZZ.IMMATERIALI": {
+     "account_number": "35/5",
+     "is_group": 1,
+     "Amm.software in proprieta'": {
+      "account_number": "35/5/9001",
+      "account_type": "Depreciation"
+     }
+    },
+    "AMMORTAMENTO IMMOBILIZZ.MATERIALI": {
+     "account_number": "35/10",
+     "is_group": 1,
+     "Amm.impianti generici e specifici": {
+      "account_number": "35/10/7",
+      "account_type": "Depreciation"
+     },
+     "Amm.macchinari": {
+      "account_number": "35/10/8",
+      "account_type": "Depreciation"
+     },
+     "Amm.attrezzatura varia e minuta": {
+      "account_number": "35/10/10",
+      "account_type": "Depreciation"
+     },
+     "Amm.mobili e macch.ordin.d'ufficio": {
+      "account_number": "35/10/11",
+      "account_type": "Depreciation"
+     },
+     "Amm.macchine ufficio elettroniche": {
+      "account_number": "35/10/12",
+      "account_type": "Depreciation"
+     },
+     "Amm.autovetture": {
+      "account_number": "35/10/14",
+      "account_type": "Depreciation"
+     },
+     "Amm.autovetture indeducibile": {
+      "account_number": "35/10/15",
+      "account_type": "Depreciation"
+     },
+     "Amm.autocarri": {
+      "account_number": "35/10/16",
+      "account_type": "Depreciation"
+     }
+    }
+   },
+   "ONERI DIVERSI DI GESTIONE": {
+    "account_number": "38",
+    "is_group": 1,
+    "ONERI DIVERSI DI GESTIONE": {
+     "account_number": "38/5",
+     "is_group": 1,
+     "Tasse vidimazione libri": {
+      "account_number": "38/5/1",
+      "account_type": "Expense Account"
+     },
+     "Tasse di possesso autocarri": {
+      "account_number": "38/5/7",
+      "account_type": "Expense Account"
+     },
+     "Imposta di registro": {
+      "account_number": "38/5/9",
+      "account_type": "Expense Account"
+     },
+     "Tassa raccolta rifiuti": {
+      "account_number": "38/5/11",
+      "account_type": "Expense Account"
+     },
+     "Altre imposte indeducibili": {
+      "account_number": "38/5/17",
+      "account_type": "Expense Account"
+     },
+     "Libri, giornali e riviste": {
+      "account_number": "38/5/19",
+      "account_type": "Expense Account"
+     },
+     "Omaggi di beni infer.ad Euro 50,00": {
+      "account_number": "38/5/20",
+      "account_type": "Expense Account"
+     },
+     "Contributi associativi": {
+      "account_number": "38/5/23",
+      "account_type": "Expense Account"
+     },
+     "Valori bollati": {
+      "account_number": "38/5/24",
+      "account_type": "Expense Account"
+     },
+     "Arrotondamenti passivi": {
+      "account_number": "38/5/26",
+      "account_type": "Round Off"
+     },
+     "Multe ed ammende": {
+      "account_number": "38/5/27",
+      "account_type": "Expense Account"
+     },
+     "Diritti camerali (CCIAA)": {
+      "account_number": "38/5/28",
+      "account_type": "Expense Account"
+     },
+     "Altri oneri di gestione inded.": {
+      "account_number": "38/5/36",
+      "account_type": "Expense Account"
+     },
+     "Tasse di concessione governativa": {
+      "account_number": "38/5/37",
+      "account_type": "Expense Account"
+     },
+     "Sopravv. passive ordin. inded.": {
+      "account_number": "38/5/39",
+      "account_type": "Expense Account"
+     },
+     "Tasse di poss.autovett.(ded.20%)": {
+      "account_number": "38/5/40",
+      "account_type": "Expense Account"
+     },
+     "Diritti e bolli": {
+      "account_number": "38/5/5000",
+      "account_type": "Expense Account"
+     },
+     "Erogazioni liberali": {
+      "account_number": "38/5/5001",
+      "account_type": "Expense Account"
+     },
+     "Perdite su crediti e abbuoni passivi": {
+      "account_number": "38/5/9001",
+      "account_type": "Expense Account"
+     }
+    }
+   },
+   "ONERI FINANZIARI": {
+    "account_number": "39",
+    "is_group": 1,
+    "INTERESSI E ALTRI ONERI FINANZIARI": {
+     "account_number": "39/5",
+     "is_group": 1,
+     "Int.passivi su mutui": {
+      "account_number": "39/5/6",
+      "account_type": "Expense Account"
+     },
+     "Int.pass.su dilaz.di pagamento": {
+      "account_number": "39/5/12",
+      "account_type": "Expense Account"
+     },
+     "Interessi passivi di mora": {
+      "account_number": "39/5/13",
+      "account_type": "Expense Account"
+     },
+     "Utili e perdite su cambi": {
+      "account_number": "39/5/9001",
+      "account_type": "Expense Account"
+     }
+    }
+   },
+   "IMPOSTE SUL REDDITO DELL'ESERCIZIO": {
+    "account_number": "43",
+    "is_group": 1,
+    "IMPOSTE SUL REDDITO CORRENTI": {
+     "account_number": "43/5",
+     "is_group": 1,
+     "IRES": {
+      "account_number": "43/5/1",
+      "account_type": "Expense Account"
+     },
+     "IRAP": {
+      "account_number": "43/5/2",
+      "account_type": "Expense Account"
+     }
+    }
+   }
+  }
+ }
+}

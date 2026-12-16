@@ -12,8 +12,8 @@ frappe.ui.form.on("Company", {
 
 		if (frm.doc.country === "Italy") {
 			frm.add_custom_button(
-				__("Apply Italian CEE Chart of Accounts"),
-				() => apply_cee_chart(frm),
+				__("Apply Italian Chart of Accounts"),
+				() => apply_italian_chart(frm),
 				__("Create")
 			);
 		}
@@ -152,42 +152,68 @@ async function show_connections(frm) {
 	);
 }
 
-function apply_cee_chart(frm) {
-	frappe
-		.call({
-			method: "erpnext_italy.chart.get_chart_status",
-			args: { company: frm.doc.name },
-		})
-		.then(({ message }) => {
-			if (message.blocking.length) {
-				frappe.msgprint(
-					__(
-						"The chart of accounts can only be replaced before the first transaction. Found: {0}",
-						[message.blocking.join(", ")]
-					)
-				);
-				return;
-			}
-			frappe.confirm(
-				__(
-					"Replace the {0} accounts of {1} with the Italian CEE chart (artt. 2424-2425 c.c.)? Tax templates and account defaults of this company are rebuilt.",
-					[message.accounts, frm.doc.name.bold()]
-				),
-				() =>
-					frappe
-						.call({
-							method: "erpnext_italy.chart.apply_chart",
-							args: { company: frm.doc.name },
-							freeze: true,
-							freeze_message: __("Creating accounts…"),
-						})
-						.then((r) => {
-							frappe.show_alert({
-								message: __("{0} accounts created", [r.message]),
-								indicator: "green",
-							});
-							frm.reload_doc();
-						})
+function apply_italian_chart(frm) {
+	Promise.all([
+		frappe.call({ method: "erpnext_italy.chart.get_chart_status", args: { company: frm.doc.name } }),
+		frappe.call({ method: "erpnext_italy.chart.list_charts", args: { company: frm.doc.name } }),
+	]).then(([status, charts]) => {
+		const { blocking, accounts } = status.message;
+		if (blocking.length) {
+			frappe.msgprint(
+				__("The chart of accounts can only be replaced before the first transaction. Found: {0}", [
+					blocking.join(", "),
+				])
 			);
+			return;
+		}
+		const options = charts.message.filter((c) => c.allowed);
+		if (!options.length) {
+			frappe.msgprint(__("No Italian chart of accounts fits the fiscal regime of this company."));
+			return;
+		}
+		const describe = (chart) => {
+			const c = options.find((o) => o.chart === chart);
+			return c ? frappe.utils.escape_html(c.description) : "";
+		};
+		const first = (options.find((c) => c.current) || options[0]).chart;
+		const d = new frappe.ui.Dialog({
+			title: __("Apply Italian Chart of Accounts"),
+			fields: [
+				{
+					fieldname: "chart",
+					fieldtype: "Select",
+					label: __("Chart of Accounts"),
+					reqd: 1,
+					options: options.map((c) => ({ value: c.chart, label: c.title })),
+					default: first,
+					onchange: () => d.set_df_property("help", "options", describe(d.get_value("chart"))),
+				},
+				{ fieldname: "help", fieldtype: "HTML", options: describe(first) },
+				{
+					fieldname: "warning",
+					fieldtype: "HTML",
+					options: `<p class="text-muted">${__(
+						"The {0} accounts of {1} are replaced. Tax templates and account defaults of this company are rebuilt.",
+						[accounts, frappe.utils.escape_html(frm.doc.name).bold()]
+					)}</p>`,
+				},
+			],
+			primary_action_label: __("Apply"),
+			primary_action({ chart }) {
+				d.hide();
+				frappe
+					.call({
+						method: "erpnext_italy.chart.apply_chart",
+						args: { company: frm.doc.name, chart },
+						freeze: true,
+						freeze_message: __("Creating accounts…"),
+					})
+					.then((r) => {
+						frappe.show_alert({ message: __("{0} accounts created", [r.message]), indicator: "green" });
+						frm.reload_doc();
+					});
+			},
 		});
+		d.show();
+	});
 }

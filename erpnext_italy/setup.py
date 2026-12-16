@@ -51,6 +51,17 @@ def get_custom_fields():
 				print_hide=1,
 				description="Last posting date with this series.",
 			),
+			dict(
+				fieldname="italian_chart",
+				label="Italian Chart of Accounts",
+				fieldtype="Select",
+				options="\nit_cee\nit_ebridge",
+				insert_after="sales_invoice_series_until",
+				read_only=1,
+				print_hide=1,
+				description="Set by Create > Apply Italian Chart of Accounts. it_cee: CEE chart (artt. 2424-2425 c.c.); "
+				"it_ebridge: mastro / conto / sottoconto as in eBridge (Buffetti).",
+			),
 			# ----- SDI -----
 			dict(
 				fieldname="sb_sdi",

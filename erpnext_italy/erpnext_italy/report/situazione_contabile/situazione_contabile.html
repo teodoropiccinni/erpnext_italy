@@ -1,0 +1,31 @@
+<style>
+	.sc-table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+	.sc-table td { padding: 2px 4px; border-bottom: 1px dotted #bbb; vertical-align: top; }
+	.sc-table td.sc-amt { text-align: right; white-space: nowrap; }
+	.sc-table td.sc-code { white-space: nowrap; width: 9%; }
+	.sc-table td.sc-sep { border-left: 1px solid #555; }
+	.sc-table tr.sc-heading td { background: #e6e6e6; font-weight: bold; border-bottom: 1px solid #555; }
+	.sc-table tr.sc-total td { font-weight: bold; border-top: 1px solid #555; }
+	.sc-b { font-weight: bold; }
+</style>
+<h3 class="text-center">{%= __("Situazione contabile") %}</h3>
+<p class="text-center">{%= filters.company %}</p>
+<table class="sc-table">
+	{% for (var i = 0; i < data.length; i++) { var r = data[i]; %}
+	{% if (r.heading && !r.r_name) { %}
+	<tr class="sc-heading"><td colspan="6" class="text-center">{%= r.l_name %}</td></tr>
+	{% } else if (!r.l_name && !r.r_name && !r.l_code && !r.r_code) { %}
+	<tr><td colspan="6" style="border: none; height: 12px;"></td></tr>
+	{% } else { %}
+	<tr class="{%= r.heading ? 'sc-heading' : (r.total ? 'sc-total' : '') %}">
+		<td class="sc-code {%= r.l_bold ? 'sc-b' : '' %}">{%= r.l_code || "" %}</td>
+		<td class="{%= r.l_bold ? 'sc-b' : '' %}" style="padding-left: {%= 4 + (r.l_indent || 0) * 10 %}px">{%= r.l_name || "" %}</td>
+		<td class="sc-amt {%= r.l_bold ? 'sc-b' : '' %}">{%= r.l_amount != null ? format_number(r.l_amount, null, 2) : "" %}</td>
+		<td class="sc-code sc-sep {%= r.r_bold ? 'sc-b' : '' %}">{%= r.r_code || "" %}</td>
+		<td class="{%= r.r_bold ? 'sc-b' : '' %}" style="padding-left: {%= 4 + (r.r_indent || 0) * 10 %}px">{%= r.r_name || "" %}</td>
+		<td class="sc-amt {%= r.r_bold ? 'sc-b' : '' %}">{%= r.r_amount != null ? format_number(r.r_amount, null, 2) : "" %}</td>
+	</tr>
+	{% } %}
+	{% } %}
+</table>
+<p class="text-right text-muted small">{%= __("Printed on {0}", [frappe.datetime.str_to_user(frappe.datetime.get_datetime_as_string())]) %}</p>

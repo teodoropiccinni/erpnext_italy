@@ -1,4 +1,8 @@
-"""Italian CEE chart of accounts (artt. 2424-2425 c.c.) for a company.
+"""Italian charts of accounts for a company.
+
+- it_cee: CEE chart (artt. 2424-2425 c.c.), every legal form and regime.
+- it_ebridge: mastro / conto / sottoconto numbering (e.g. 29/15/54) of the eBridge
+  (Buffetti) accounting used by many commercialisti; società di capitali, ordinary VAT.
 
 ERPNext loads chart templates only from its own folder, so the template lives
 in erpnext_italy/charts and is applied with apply_chart: the same steps as the
@@ -6,6 +10,11 @@ Chart of Accounts Importer (refused once the company has ledger entries), plus
 the account links the importer does not clear, and explicit company defaults
 from the template's "company_defaults" (account numbers), instead of ERPNext's
 lookup by translated account names.
+
+The code of this app finds accounts by their CEE number (constants.py: VAT,
+ritenute, IRES/IRAP advances). A chart with other numbers lists the same roles in
+its "number_map", and Company.italian_chart records which chart the company uses,
+so account_by_number() keeps working for both.
 """
 
 import json
@@ -16,15 +25,48 @@ from frappe import _
 
 from erpnext_italy.forfettario import is_forfettario
 
-CHARTS = {"it_cee": "it_cee.json"}
+CHARTS = {"it_cee": "it_cee.json", "it_ebridge": "it_ebridge.json"}
+DEFAULT_CHART = "it_cee"
+
+_cache: dict[str, dict] = {}
 
 
-def load_chart(chart: str = "it_cee") -> dict:
+def load_chart(chart: str = DEFAULT_CHART) -> dict:
 	if chart not in CHARTS:
 		frappe.throw(_("Unknown chart {0}").format(chart))
-	path = os.path.join(os.path.dirname(__file__), "charts", CHARTS[chart])
-	with open(path) as f:
-		return json.load(f)
+	if chart not in _cache:
+		path = os.path.join(os.path.dirname(__file__), "charts", CHARTS[chart])
+		with open(path) as f:
+			_cache[chart] = json.load(f)
+	return _cache[chart]
+
+
+def chart_allowed(template: dict, fiscal_regime: str | None) -> bool:
+	from erpnext_italy.forfettario import code
+
+	return code(fiscal_regime) not in (template.get("regimes_not") or [])
+
+
+@frappe.whitelist()
+def list_charts(company: str | None = None) -> list[dict]:
+	"""Charts that can be applied, with the one the company uses now."""
+	fiscal_regime = current = None
+	if company:
+		frappe.has_permission("Company", "read", company, throw=True)
+		fiscal_regime, current = frappe.db.get_value("Company", company, ["fiscal_regime", "italian_chart"])
+	out = []
+	for chart in CHARTS:
+		template = load_chart(chart)
+		out.append(
+			dict(
+				chart=chart,
+				title=template["name"],
+				description=template.get("description") or "",
+				allowed=chart_allowed(template, fiscal_regime),
+				current=chart == current,
+			)
+		)
+	return out
 
 
 def iter_accounts(tree: dict, parent_number: str | None = None):
@@ -117,7 +159,7 @@ def get_chart_status(company: str) -> dict:
 
 
 @frappe.whitelist()
-def apply_chart(company: str, chart: str = "it_cee") -> int:
+def apply_chart(company: str, chart: str = DEFAULT_CHART) -> int:
 	"""Replace the company's chart of accounts with an Italian template."""
 	frappe.only_for(("System Manager", "Accounts Manager"))
 	frappe.has_permission("Company", "write", company, throw=True)
@@ -125,6 +167,10 @@ def apply_chart(company: str, chart: str = "it_cee") -> int:
 	template = load_chart(chart)
 	validate_company(company)
 	fiscal_regime, legal_form = frappe.db.get_value("Company", company, ["fiscal_regime", "legal_form"])
+	if not chart_allowed(template, fiscal_regime):
+		frappe.throw(
+			_("The chart {0} is not meant for the fiscal regime {1}.").format(template["name"], fiscal_regime)
+		)
 	tree = build_tree(template, fiscal_regime, legal_form)
 
 	clear_account_links(company)
@@ -137,6 +183,7 @@ def apply_chart(company: str, chart: str = "it_cee") -> int:
 	unset_existing_data(company)
 	frappe.local.flags.ignore_root_company_validation = True
 	create_charts(company, custom_chart=tree)
+	frappe.db.set_value("Company", company, "italian_chart", chart)
 
 	set_company_defaults(company, template)
 	if not is_forfettario(fiscal_regime):
@@ -190,9 +237,19 @@ def clear_account_links(company: str):
 		frappe.db.set_value("Warehouse", {"company": company}, "account", None, update_modified=False)
 
 
+def chart_number(company: str, number: str) -> str:
+	"""The company's own number for a CEE account number (see number_map)."""
+	chart = frappe.get_cached_value("Company", company, "italian_chart") if frappe.db.has_column(
+		"Company", "italian_chart"
+	) else None
+	if not chart or chart not in CHARTS:
+		return number
+	return (load_chart(chart).get("number_map") or {}).get(number, number)
+
+
 def account_by_number(company: str, number: str) -> str | None:
 	return frappe.db.get_value(
-		"Account", {"company": company, "account_number": number, "is_group": 0}, "name"
+		"Account", {"company": company, "account_number": chart_number(company, number), "is_group": 0}, "name"
 	)
 
 
