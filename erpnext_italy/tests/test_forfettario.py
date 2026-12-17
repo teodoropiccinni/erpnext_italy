@@ -3,9 +3,11 @@ from frappe.tests import UnitTestCase
 
 from erpnext_italy import constants as c
 from erpnext_italy.forfettario import (
+	add_invoice_note,
 	bollo_due,
 	code,
 	coefficient_for_ateco,
+	has_note,
 	is_forfettario,
 	reduced_rate_allowed,
 )
@@ -52,6 +54,36 @@ class TestForfettarioRules(UnitTestCase):
 		for value in c.CASSA_TYPES:
 			self.assertRegex(code(value), r"^TC\d\d$")
 		self.assertLessEqual(len(c.FORFETTARIO_LAW_REFERENCE), 100)
+
+
+class TestInvoiceNote(UnitTestCase):
+	def test_note_split_into_paragraphs_counts_as_present(self):
+		note = "Operazione ai sensi dell'art. 1, comma 58. Compenso non soggetto a ritenuta."
+		split = (
+			'<div class="ql-editor read-mode"><p>Operazione ai sensi dell&#39;art. 1, comma 58.</p>'
+			"<p>Compenso non soggetto a ritenuta.</p></div>"
+		)
+		self.assertTrue(has_note(split, note))
+		self.assertTrue(has_note(f"<p>{note}</p>", note))
+		self.assertFalse(has_note("<p>Altre condizioni.</p>", note))
+		self.assertFalse(has_note(None, note))
+
+	def test_add_invoice_note_does_not_duplicate(self):
+		note = "Operazione ai sensi dell'art. 1, comma 58. Compenso non soggetto a ritenuta."
+		settings = frappe._dict(forfettario_invoice_note=note)
+
+		doc = frappe._dict(terms="<p>Operazione ai sensi dell'art. 1, comma 58.</p><p>Compenso non soggetto a ritenuta.</p>")
+		before = doc.terms
+		add_invoice_note(doc, settings)
+		self.assertEqual(doc.terms, before)
+
+		doc = frappe._dict(terms="<p>Altre condizioni.</p>")
+		add_invoice_note(doc, settings)
+		self.assertEqual(doc.terms, f"<p>Altre condizioni.</p><p>{note}</p>")
+
+		doc = frappe._dict(terms=None)
+		add_invoice_note(doc, settings)
+		self.assertEqual(doc.terms, f"<p>{note}</p>")
 
 
 class TestQuotation(UnitTestCase):

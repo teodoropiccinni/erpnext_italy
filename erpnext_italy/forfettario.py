@@ -359,9 +359,22 @@ def apply_bollo(doc, settings):
 		row.idx = i
 
 
+def plain_text(html: str | None) -> str:
+	"""The visible text of an HTML fragment: no tags or entities, whitespace collapsed."""
+	from html import unescape
+
+	text = unescape(re.sub(r"<[^>]*>", " ", html or ""))
+	return " ".join(text.split())
+
+
+def has_note(terms: str | None, note: str) -> bool:
+	"""Whether the terms already carry the note, however it is split into paragraphs."""
+	return plain_text(note) in plain_text(terms)
+
+
 def add_invoice_note(doc, settings):
 	note = (settings.get("forfettario_invoice_note") or "").strip()
-	if note and note not in (doc.get("terms") or ""):
+	if note and not has_note(doc.get("terms"), note):
 		doc.terms = f"{doc.terms}<p>{note}</p>" if doc.get("terms") else f"<p>{note}</p>"
 
 
