@@ -58,7 +58,8 @@ def sales_invoice_validate(doc, method=None):
 	Runs on validate, not before_validate: the schedule rows are created by the
 	controller's validate. fetch_from has already run, so the fetched fields are set here.
 	"""
-	if cint(doc.get("is_return")) or not is_italian(doc.company):
+	# a Historical Import keeps the bank details it was imported with
+	if cint(doc.get("is_return")) or cint(doc.get("historical_import")) or not is_italian(doc.company):
 		return
 
 	account = None

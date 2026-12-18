@@ -7,6 +7,26 @@ from frappe.custom.doctype.property_setter.property_setter import make_property_
 from erpnext_italy import constants as c
 
 RF19 = "eval:(doc.fiscal_regime || '').startsWith('RF19')"
+IS_ADMIN = "frappe.user.has_role('System Manager')"
+
+
+def historical_import_field(insert_after: str) -> dict:
+	"""Set by the System Manager who loads the invoices of a previous system."""
+	return dict(
+		fieldname="historical_import",
+		label="Historical Import",
+		fieldtype="Check",
+		insert_after=insert_after,
+		no_copy=1,
+		set_only_once=1,
+		print_hide=1,
+		depends_on=f"eval:doc.historical_import || {IS_ADMIN}",
+		read_only_depends_on=f"eval:!{IS_ADMIN}",
+		description="Issued and recorded by a previous system: posted to the ledgers only. "
+		"No e-invoice is created or sent, and the number, rows and bank details are kept as imported.",
+	)
+
+
 RIVALSA = RF19 + " && doc.rivalsa_enabled"
 BOLLO = RF19 + " && doc.bollo_auto"
 
@@ -282,7 +302,9 @@ def get_custom_fields():
 				description="Quotations get the same rivalsa, 0% VAT and stamp duty rows as the invoices.",
 			),
 		],
+		"Purchase Invoice": [historical_import_field("is_opening")],
 		"Sales Invoice": [
+			historical_import_field("is_opening"),
 			# set by Import Sales Invoice: the invoice was issued outside ERPNext
 			dict(
 				fieldname="original_e_invoice",

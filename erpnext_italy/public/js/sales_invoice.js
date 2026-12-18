@@ -1,6 +1,6 @@
 frappe.ui.form.on("Sales Invoice", {
 	async refresh(frm) {
-		if (frm.doc.docstatus !== 1 || frm.doc.original_e_invoice || frm.doc.is_opening === "Yes") return;
+		if (frm.doc.docstatus !== 1 || frm.doc.original_e_invoice || frm.doc.is_opening === "Yes" || frm.doc.historical_import) return;
 		if (!frappe.model.can_submit("Sales Invoice") || !frappe.model.can_read("Fattura SDI")) return;
 		const name = frm.doc.name;
 		const r = await frappe.call({ method: "erpnext_italy.sdi.form_info", args: { docname: name } });

@@ -12,6 +12,7 @@ import frappe
 from frappe.utils import cint, getdate
 
 from erpnext_italy.einvoice import is_italian
+from erpnext_italy.historical import is_historical
 
 CREDIT_NOTE_PREFIX = {"Sales Invoice": "NC-", "Purchase Invoice": "NCA-"}
 CORE_RETURN_MARK = "-RET-"
@@ -37,7 +38,12 @@ def temporary_series(doc) -> str | None:
 def invoice_before_insert(doc, method=None):
 	"""before_insert: the last event before the document gets its number."""
 	# amended and imported documents keep the number of the original
-	if doc.get("amended_from") or doc.get("original_e_invoice") or not is_italian(doc.company):
+	if (
+		doc.get("amended_from")
+		or doc.get("original_e_invoice")
+		or is_historical(doc)
+		or not is_italian(doc.company)
+	):
 		return
 	if not cint(doc.get("is_return")):
 		if doc.doctype == "Sales Invoice" and (series := temporary_series(doc)):

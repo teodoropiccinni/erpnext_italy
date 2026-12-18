@@ -789,7 +789,9 @@ def is_italian(company: str) -> bool:
 
 def sales_invoice_on_submit(doc, method=None):
 	"""Runs after core's on_submit (erpnext is installed first) and replaces its XML."""
-	if doc.get("is_opening") == "Yes" or not is_italian(doc.company):
+	from erpnext_italy.historical import is_historical
+
+	if doc.get("is_opening") == "Yes" or is_historical(doc) or not is_italian(doc.company):
 		return
 	if doc.get("original_e_invoice"):
 		from erpnext_italy.sales_import import discard_new_e_invoice
@@ -809,6 +811,10 @@ def generate_single_invoice(docname: str):
 		return core_generate(docname)
 	if doc.get("original_e_invoice"):
 		frappe.throw(_("Invoice {0} was already issued: its original e-invoice is attached.").format(doc.name))
+	from erpnext_italy.historical import is_historical
+
+	if is_historical(doc):
+		frappe.throw(_("Invoice {0} was issued by the previous system (Historical Import).").format(doc.name))
 	from erpnext_italy.sdi import issued_record
 
 	if issued_record(doc.name):

@@ -7,7 +7,7 @@ one until the provider has said whether it has the invoice.
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_to_date, cstr, flt, get_datetime, now_datetime
+from frappe.utils import add_days, add_to_date, cint, cstr, flt, get_datetime, now_datetime
 
 from erpnext_italy import intermediari as i
 from erpnext_italy.einvoice import strip_country
@@ -79,7 +79,7 @@ def send_invoice(docname: str):
 		frappe.throw(_("No {0} is enabled for sending for company {1}.").format(_(SETTINGS), doc.company))
 	if doc.docstatus != 1:
 		frappe.throw(_("Submit the invoice first."))
-	if doc.get("original_e_invoice") or doc.get("is_opening") == "Yes":
+	if doc.get("original_e_invoice") or doc.get("is_opening") == "Yes" or cint(doc.get("historical_import")):
 		frappe.throw(_("Invoice {0} was already issued outside ERPNext.").format(doc.name))
 
 	# two clicks, or two users: the second waits here and then finds the record of the first

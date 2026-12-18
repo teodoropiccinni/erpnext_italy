@@ -44,10 +44,14 @@ doc_events = {
 	},
 	# after core's set_state_code
 	"Address": {"validate": "erpnext_italy.address.set_state_code"},
-	"Purchase Invoice": {"before_insert": "erpnext_italy.numbering.invoice_before_insert"},
+	"Purchase Invoice": {
+		"before_insert": "erpnext_italy.numbering.invoice_before_insert",
+		"before_validate": "erpnext_italy.historical.check_permission",
+	},
 	"Sales Invoice": {
 		"before_insert": "erpnext_italy.numbering.invoice_before_insert",
 		"before_validate": [
+			"erpnext_italy.historical.check_permission",
 			"erpnext_italy.forfettario.sales_invoice_before_validate",
 			"erpnext_italy.vat.sales_invoice_before_validate",
 		],
@@ -56,8 +60,12 @@ doc_events = {
 			"erpnext_italy.sales_import.sales_invoice_before_submit",
 			"erpnext_italy.forfettario.sales_invoice_before_submit",
 		],
-		# after core's on_submit (erpnext is installed first): our XML replaces core's file
-		"on_submit": "erpnext_italy.einvoice.sales_invoice_on_submit",
+		# after core's on_submit (erpnext is installed first): our XML replaces core's file.
+		# restore_after_core must stay first: see erpnext_italy.historical
+		"on_submit": [
+			"erpnext_italy.historical.restore_after_core",
+			"erpnext_italy.einvoice.sales_invoice_on_submit",
+		],
 		"before_cancel": "erpnext_italy.sdi.sales_invoice_before_cancel",
 	},
 	"Quotation": {"before_validate": "erpnext_italy.forfettario.quotation_before_validate"},
@@ -69,6 +77,8 @@ doc_events = {
 # Import Supplier Invoice: signed files, cassa, VAT as cost (RF19), province, total check
 extend_doctype_class = {
 	"Import Supplier Invoice": "erpnext_italy.supplier_import.ItalianImportSupplierInvoice",
+	# Historical Import: core's e-invoice hook must not run on history
+	"Sales Invoice": "erpnext_italy.historical.HistoricalInvoice",
 }
 
 # Sales Invoice "Generate E-Invoice" button: Italian companies get erpnext_italy.einvoice
@@ -84,9 +94,10 @@ scheduler_events = {
 
 # Regional overrides
 # ------------------
-# regional_overrides = {
-# 	"Italy": {
-# 		"erpnext.controllers.accounts_controller.validate_regional": "erpnext_italy....",
-# 		"erpnext.controllers.taxes_and_totals.update_itemised_tax_data": "erpnext_italy....",
-# 	}
-# }
+# the last app installed wins (erpnext.allow_regional)
+regional_overrides = {
+	"Italy": {
+		# core's e-invoice checks, skipped on Historical Import invoices
+		"erpnext.controllers.accounts_controller.validate_regional": "erpnext_italy.historical.validate_regional",
+	}
+}

@@ -814,3 +814,16 @@ msgstr "Stampato il {0}"
 
 msgid "Situazione contabile"
 msgstr "Situazione contabile"
+
+msgid "Historical Import"
+msgstr "Importazione storica"
+
+msgid "Issued and recorded by a previous system: posted to the ledgers only. No e-invoice is created or sent, and the number, rows and bank details are kept as imported."
+msgstr "Emessa e registrata da un sistema precedente: viene solo contabilizzata. Non si crea né si invia alcuna fattura elettronica, e numero, righe e coordinate bancarie restano quelli importati."
+
+msgid "Only a {0} can mark an invoice as {1}."
+msgstr "Solo un {0} può contrassegnare una fattura come {1}."
+
+msgid "Invoice {0} was issued by the previous system (Historical Import)."
+msgstr "La fattura {0} è stata emessa dal sistema precedente (importazione storica)."
+

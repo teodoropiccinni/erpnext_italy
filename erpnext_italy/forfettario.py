@@ -286,7 +286,7 @@ def get_settings(company: str):
 
 def sales_invoice_before_validate(doc, method=None):
 	# an imported invoice keeps the rows of its original XML
-	if doc.get("is_opening") == "Yes" or doc.get("original_e_invoice"):
+	if doc.get("is_opening") == "Yes" or doc.get("original_e_invoice") or cint(doc.get("historical_import")):
 		return
 	settings = get_settings(doc.company)
 	if not settings:
