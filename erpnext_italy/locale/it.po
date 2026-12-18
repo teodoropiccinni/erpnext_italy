@@ -827,3 +827,44 @@ msgstr "Solo un {0} può contrassegnare una fattura come {1}."
 msgid "Invoice {0} was issued by the previous system (Historical Import)."
 msgstr "La fattura {0} è stata emessa dal sistema precedente (importazione storica)."
 
+msgid "Italian Tax Accounts"
+msgstr "Conti fiscali"
+
+msgid "Leave empty with the Italian CEE chart of accounts: its accounts are used. Set them when the company keeps another chart."
+msgstr "Lasciare vuoti con il piano dei conti CEE: si usano i suoi conti. Compilarli se la società usa un altro piano dei conti."
+
+msgid "VAT on Sales Account"
+msgstr "Conto IVA a debito"
+
+msgid "VAT on Purchases Account"
+msgstr "Conto IVA a credito"
+
+msgid "VAT Settlement Account"
+msgstr "Conto liquidazione IVA"
+
+msgid "Split Payment VAT Account"
+msgstr "Conto IVA scissione dei pagamenti"
+
+msgid "Split Payment Reversal Account"
+msgstr "Conto storno IVA scissione dei pagamenti"
+
+msgid "Withholding Tax Account"
+msgstr "Conto ritenute da versare"
+
+msgid "VAT row of split payment invoices. Default: 3300609 Erario c/IVA in scissione dei pagamenti."
+msgstr "Riga IVA delle fatture in scissione dei pagamenti. Predefinito: 3300609 Erario c/IVA in scissione dei pagamenti."
+
+msgid "Opposite row of split payment invoices. Default: 3300610 IVA in scissione dei pagamenti a carico dell'ente."
+msgstr "Riga opposta delle fatture in scissione dei pagamenti. Predefinito: 3300610 IVA in scissione dei pagamenti a carico dell'ente."
+
+msgid "Company {0} has no {1}: set it in the section Italian Tax Accounts of the Company, or apply the Italian CEE chart of accounts."
+msgstr "La società {0} non ha {1}: impostarlo nella sezione Conti fiscali della società, o applicare il piano dei conti CEE."
+
+msgid "{0}: account {1} belongs to company {2}."
+msgstr "{0}: il conto {1} appartiene alla società {2}."
+
+msgid "{0}: account {1} is a group."
+msgstr "{0}: il conto {1} è un gruppo."
+
+msgid "{0} and {1} need two different accounts."
+msgstr "{0} e {1} richiedono due conti diversi."

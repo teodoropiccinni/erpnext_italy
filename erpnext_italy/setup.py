@@ -8,6 +8,56 @@ from erpnext_italy import constants as c
 
 RF19 = "eval:(doc.fiscal_regime || '').startsWith('RF19')"
 IS_ADMIN = "frappe.user.has_role('System Manager')"
+NOT_RF19 = "eval:doc.country === 'Italy' && !(doc.fiscal_regime || '').startsWith('RF19')"
+ROLE_ACCOUNT_LABELS = {
+	"vat_debit_account": ("VAT on Sales Account", "Default: 3300605 Erario c/IVA a debito."),
+	"vat_credit_account": ("VAT on Purchases Account", "Default: 1220304 Erario c/IVA a credito."),
+	"vat_settlement_account": ("VAT Settlement Account", "Default: 3300606 Erario c/liquidazione IVA."),
+	"split_vat_account": (
+		"Split Payment VAT Account",
+		"VAT row of split payment invoices. Default: 3300609 Erario c/IVA in scissione dei pagamenti.",
+	),
+	"split_reversal_account": (
+		"Split Payment Reversal Account",
+		"Opposite row of split payment invoices. Default: 3300610 IVA in scissione dei pagamenti a carico dell'ente.",
+	),
+	"withholding_account": ("Withholding Tax Account", "Default: 3300602 Erario c/ritenute da versare."),
+}
+
+
+def role_account_fields() -> list[dict]:
+	"""Company: accounts of the VAT and withholding roles (c.ROLE_ACCOUNTS)."""
+	fields = [
+		dict(
+			fieldname="sb_tax_accounts",
+			label="Italian Tax Accounts",
+			fieldtype="Section Break",
+			insert_after="sdi_intermediaries_html",
+			depends_on=NOT_RF19,
+			collapsible=1,
+			description="Leave empty with the Italian CEE chart of accounts: its accounts are used. "
+			"Set them when the company keeps another chart.",
+		)
+	]
+	previous = "sb_tax_accounts"
+	for i, role in enumerate(c.ROLE_ACCOUNTS):
+		if i == 3:
+			fields.append(dict(fieldname="cb_tax_accounts", fieldtype="Column Break", insert_after=previous))
+			previous = "cb_tax_accounts"
+		label, description = ROLE_ACCOUNT_LABELS[role]
+		fields.append(
+			dict(
+				fieldname=role,
+				label=label,
+				fieldtype="Link",
+				options="Account",
+				insert_after=previous,
+				print_hide=1,
+				description=description,
+			)
+		)
+		previous = role
+	return fields
 
 
 def historical_import_field(insert_after: str) -> dict:
@@ -106,12 +156,14 @@ def get_custom_fields():
 				insert_after="cb_sdi",
 				print_hide=1,
 			),
+			# ----- Italian Tax Accounts (every regime but RF19) -----
+			*role_account_fields(),
 			# ----- Regime forfettario (shown only for RF19) -----
 			dict(
 				fieldname="sb_forfettario",
 				label="Regime Forfettario",
 				fieldtype="Section Break",
-				insert_after="sdi_intermediaries_html",
+				insert_after="withholding_account",
 				depends_on=RF19,
 				collapsible=1,
 			),

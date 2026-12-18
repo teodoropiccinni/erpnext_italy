@@ -3,6 +3,16 @@ frappe.ui.form.on("Company", {
 		frm.set_query("income_account", "forfettario_activities", (doc) => ({
 			filters: { company: doc.name, root_type: "Income", is_group: 0 },
 		}));
+		for (const field of [
+			"vat_debit_account",
+			"vat_credit_account",
+			"vat_settlement_account",
+			"split_vat_account",
+			"split_reversal_account",
+			"withholding_account",
+		]) {
+			frm.set_query(field, (doc) => ({ filters: { company: doc.name, is_group: 0 } }));
+		}
 	},
 
 	refresh(frm) {

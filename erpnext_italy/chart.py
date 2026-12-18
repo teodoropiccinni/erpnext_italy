@@ -23,6 +23,7 @@ import os
 import frappe
 from frappe import _
 
+from erpnext_italy import constants as c
 from erpnext_italy.forfettario import is_forfettario
 
 CHARTS = {"it_cee": "it_cee.json", "it_ebridge": "it_ebridge.json"}
@@ -236,6 +237,10 @@ def clear_account_links(company: str):
 	if frappe.db.table_exists("Warehouse"):
 		frappe.db.set_value("Warehouse", {"company": company}, "account", None, update_modified=False)
 
+	# custom fields: core's unset_existing_data clears only the standard ones
+	if roles := [r for r in c.ROLE_ACCOUNTS if frappe.get_meta("Company").has_field(r)]:
+		frappe.db.set_value("Company", company, dict.fromkeys(roles), update_modified=False)
+
 
 def chart_number(company: str, number: str) -> str:
 	"""The company's own number for a CEE account number (see number_map)."""
@@ -253,6 +258,55 @@ def account_by_number(company: str, number: str) -> str | None:
 	)
 
 
+def role_account(company: str, role: str) -> str | None:
+	"""The account of a tax role (a field of c.ROLE_ACCOUNTS): the Company's, else the CEE one."""
+	return frappe.get_cached_value("Company", company, role) or account_by_number(
+		company, c.ROLE_ACCOUNTS[role]
+	)
+
+
+def role_label(role: str) -> str:
+	return _(frappe.get_meta("Company").get_label(role))
+
+
+def missing_roles_error(company: str, roles) -> str:
+	return _(
+		"Company {0} has no {1}: set it in the section Italian Tax Accounts of the Company, "
+		"or apply the Italian CEE chart of accounts."
+	).format(company, ", ".join(role_label(r) for r in roles))
+
+
+def role_account_errors(company: str, values: dict) -> list[str]:
+	"""values: role -> (account, its company, is_group) for the roles that are set."""
+	errors = []
+	for role, (account, owner, is_group) in values.items():
+		if owner != company:
+			errors.append(_("{0}: account {1} belongs to company {2}.").format(role_label(role), account, owner))
+		elif is_group:
+			errors.append(_("{0}: account {1} is a group.").format(role_label(role), account))
+
+	seen = {}
+	for role in c.VAT_ROLES:
+		account = values.get(role, (None,))[0]
+		if account and account in seen:
+			errors.append(
+				_("{0} and {1} need two different accounts.").format(role_label(seen[account]), role_label(role))
+			)
+		seen.setdefault(account, role)
+	return errors
+
+
+def validate_role_accounts(doc, method=None):
+	"""Company validate: the accounts of the tax roles belong to the company, one per VAT role."""
+	values = {}
+	for role in c.ROLE_ACCOUNTS:
+		if account := doc.get(role):
+			owner, is_group = frappe.db.get_value("Account", account, ["company", "is_group"]) or (None, 0)
+			values[role] = (account, owner, is_group)
+	if errors := role_account_errors(doc.name, values):
+		frappe.throw("<br>".join(errors), title=_("Italian Tax Accounts"))
+
+
 def set_company_defaults(company: str, template: dict):
 	doc = frappe.get_doc("Company", company)
 	meta = doc.meta
@@ -265,6 +319,11 @@ def set_company_defaults(company: str, template: dict):
 
 	if is_forfettario(doc.get("fiscal_regime")):
 		for fieldname, number in (template.get("forfettario_defaults") or {}).items():
+			if meta.get_field(fieldname):
+				values[fieldname] = account_by_number(company, number)
+	else:
+		# shown on the Company, so it is clear which accounts the reports and templates use
+		for fieldname, number in c.ROLE_ACCOUNTS.items():
 			if meta.get_field(fieldname):
 				values[fieldname] = account_by_number(company, number)
 

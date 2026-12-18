@@ -40,6 +40,7 @@ doc_events = {
 			"erpnext_italy.forfettario.validate_company",
 			"erpnext_italy.societa.validate_company",
 			"erpnext_italy.intermediari.codici.validate_company",
+			"erpnext_italy.chart.validate_role_accounts",
 		],
 	},
 	# after core's set_state_code

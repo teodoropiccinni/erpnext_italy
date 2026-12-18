@@ -126,6 +126,28 @@ WITHHOLDING_RATE = 20.0
 WITHHOLDING_ACCOUNT = "3300602"  # Erario c/ritenute da versare
 WITHHOLDING_F24_CODE = "1040"
 
+# ---------- accounts with a tax role ----------
+
+# Company field -> account number in the CEE chart. An empty field means the account
+# with that number: a company on another chart (e.g. migrated as is) sets the fields.
+ROLE_ACCOUNTS = {
+	"vat_debit_account": VAT_DEBIT_ACCOUNT,
+	"vat_credit_account": VAT_CREDIT_ACCOUNT,
+	"vat_settlement_account": VAT_SETTLEMENT_ACCOUNT,
+	"split_vat_account": SPLIT_VAT_ACCOUNT,
+	"split_reversal_account": SPLIT_REVERSAL_ACCOUNT,
+	"withholding_account": WITHHOLDING_ACCOUNT,
+}
+# each one needs its own account: the settlement report and the split payment rows
+# tell them apart by account
+VAT_ROLES = (
+	"vat_debit_account",
+	"vat_credit_account",
+	"vat_settlement_account",
+	"split_vat_account",
+	"split_reversal_account",
+)
+
 FORFETTARIO_REGIME = "RF19"
 FORFETTARIO_RATES = ("5", "15")
 FORFETTARIO_REDUCED_RATE_YEARS = 5  # 5% for the start year and the following four

@@ -1,6 +1,7 @@
 """Ordinary VAT regime (every fiscal regime but RF19): tax templates and split payment.
 
-create_vat_templates builds, from the CEE chart accounts (variant "ordinary_vat"):
+create_vat_templates builds, from the Company's Italian Tax Accounts (by default the CEE
+chart accounts of variant "ordinary_vat"):
 
 - Sales Taxes and Charges Templates: "IVA 22%" (default), 10%, 5%, 4%; "IVA 22% -
   scissione dei pagamenti" for public administrations (art. 17-ter: the VAT row on
@@ -32,22 +33,17 @@ def natura_option(natura_code: str) -> str:
 
 def vat_accounts(company: str) -> dict[str, str]:
 	"""VAT accounts by role: debit, credit, split (VAT row), split_reversal (opposite row)."""
-	from erpnext_italy.chart import account_by_number
+	from erpnext_italy.chart import missing_roles_error, role_account
 
-	numbers = dict(
-		debit=c.VAT_DEBIT_ACCOUNT,
-		credit=c.VAT_CREDIT_ACCOUNT,
-		split=c.SPLIT_VAT_ACCOUNT,
-		split_reversal=c.SPLIT_REVERSAL_ACCOUNT,
+	fields = dict(
+		debit="vat_debit_account",
+		credit="vat_credit_account",
+		split="split_vat_account",
+		split_reversal="split_reversal_account",
 	)
-	accounts = {role: account_by_number(company, number) for role, number in numbers.items()}
-	missing = [numbers[role] for role, account in accounts.items() if not account]
-	if missing:
-		frappe.throw(
-			_("Company {0} has no VAT accounts {1}: apply the Italian CEE chart of accounts first.").format(
-				company, ", ".join(missing)
-			)
-		)
+	accounts = {role: role_account(company, field) for role, field in fields.items()}
+	if missing := [fields[role] for role, account in accounts.items() if not account]:
+		frappe.throw(missing_roles_error(company, missing))
 	return accounts
 
 

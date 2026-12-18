@@ -46,6 +46,13 @@ def due_date(year: int, periodicity: str, period: int) -> str:
 	return f"16/{month:02d}/{y}"
 
 
+DEFAULT_ACCOUNT_NOTES = {
+	"vat_debit_account": "3300605 Erario c/IVA a debito",
+	"vat_credit_account": "1220304 Erario c/IVA a credito",
+	"vat_settlement_account": "3300606 Erario c/liquidazione IVA",
+}
+
+
 def vat_settlement_rows(
 	vat_debit: float,
 	vat_credit: float,
@@ -55,24 +62,27 @@ def vat_settlement_rows(
 	periodicity: str,
 	period: int,
 	withheld: float = 0.0,
+	accounts: dict | None = None,
 ) -> list[dict]:
 	"""Rows of the periodic VAT settlement.
 
 	carried: balance of Erario c/liquidazione IVA before the period (+ debt still to
 	pay, e.g. under 25.82; - credit to carry forward).
+	accounts: role -> account (chart.role_account) for the notes; default the CEE accounts.
 	"""
+	accounts = {**DEFAULT_ACCOUNT_NOTES, **{k: v for k, v in (accounts or {}).items() if v}}
 	balance = flt(vat_debit - vat_credit + carried, 2)
 	quarterly = periodicity == "Trimestrale"
 	interest = flt(balance * QUARTERLY_INTEREST / 100, 2) if quarterly and period < 4 and balance > 0 else 0.0
 	due = flt(balance + interest, 2)
 
 	rows = [
-		dict(label=_("IVA esigibile (vendite)"), amount=flt(vat_debit, 2), note="3300605 Erario c/IVA a debito"),
-		dict(label=_("IVA detraibile (acquisti)"), amount=neg(vat_credit), note="1220304 Erario c/IVA a credito"),
+		dict(label=_("IVA esigibile (vendite)"), amount=flt(vat_debit, 2), note=accounts["vat_debit_account"]),
+		dict(label=_("IVA detraibile (acquisti)"), amount=neg(vat_credit), note=accounts["vat_credit_account"]),
 		dict(
 			label=_("Debito (+) / credito (-) del periodo precedente"),
 			amount=flt(carried, 2),
-			note="3300606 Erario c/liquidazione IVA",
+			note=accounts["vat_settlement_account"],
 		),
 		dict(label=_("Saldo del periodo"), amount=balance, note="", bold=1),
 	]

@@ -4,8 +4,8 @@ A company in the ordinary regime that pays professionals withholds 20% of the fe
 (art. 25 DPR 600/73) and pays it with F24 (code 1040) by the 16th of the next
 month. ERPNext's Tax Withholding Category does the deduction on the Purchase
 Invoice; this module creates the category with the Italian rate, net-total basis
-(the fee, without VAT), no thresholds, and the company's account 3300602
-Erario c/ritenute da versare.
+(the fee, without VAT), no thresholds, and the company's Withholding Tax Account
+(default: 3300602 Erario c/ritenute da versare).
 
 Use: Supplier → Tax Withholding Category = "Ritenuta d'acconto professionisti 20%";
 the Purchase Invoice then deducts the ritenuta from the amount payable. Forfettari
@@ -29,13 +29,11 @@ def create_withholding_category(company: str) -> str:
 	if is_forfettario(frappe.db.get_value("Company", company, "fiscal_regime")):
 		frappe.throw(_("Company {0} is in the regime forfettario: it does not withhold tax.").format(company))
 
-	from erpnext_italy.chart import account_by_number
+	from erpnext_italy.chart import missing_roles_error, role_account
 
-	account = account_by_number(company, c.WITHHOLDING_ACCOUNT)
+	account = role_account(company, "withholding_account")
 	if not account:
-		frappe.throw(
-			_("Company {0} has no account {1} (Erario c/ritenute da versare).").format(company, c.WITHHOLDING_ACCOUNT)
-		)
+		frappe.throw(missing_roles_error(company, ["withholding_account"]))
 
 	name = c.WITHHOLDING_CATEGORY
 	doc = (
