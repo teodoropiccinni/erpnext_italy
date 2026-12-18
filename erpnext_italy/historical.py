@@ -9,7 +9,9 @@ ledgers and nothing else:
 - core's e-invoice checks on validate (addresses, fiscal codes, Natura on 0% rows) are
   skipped: old masters often miss data that the XML would need;
 - this app's numbering, regime forfettario rows and default bank account are skipped:
-  the invoice keeps the name, rows and bank details it was imported with.
+  the invoice keeps the name, rows and bank details it was imported with;
+- its due dates are the ones it was issued with: core does not hold them to the party's
+  Payment Terms Template (they may be later than the template's), only to the posting date.
 
 Only a System Manager can set the flag, and only on a new invoice (set_only_once);
 copies, amendments and returns do not inherit it (no_copy).
@@ -56,7 +58,21 @@ def validate_regional(doc):
 	return core.sales_invoice_validate(doc)
 
 
-class HistoricalInvoice:
+class HistoricalDueDate:
+	"""Controller extension of Sales and Purchase Invoice: the due dates of the previous system."""
+
+	def validate_due_date(self):
+		if not is_historical(self):
+			return super().validate_due_date()
+		template = self.get("payment_terms_template")
+		self.payment_terms_template = None  # core's check without the template: not before posting
+		try:
+			return super().validate_due_date()
+		finally:
+			self.payment_terms_template = template
+
+
+class HistoricalInvoice(HistoricalDueDate):
 	"""Controller extension of Sales Invoice: keeps core's e-invoice hook away from history."""
 
 	def on_submit(self):

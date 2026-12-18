@@ -78,8 +78,9 @@ doc_events = {
 # Import Supplier Invoice: signed files, cassa, VAT as cost (RF19), province, total check
 extend_doctype_class = {
 	"Import Supplier Invoice": "erpnext_italy.supplier_import.ItalianImportSupplierInvoice",
-	# Historical Import: core's e-invoice hook must not run on history
+	# Historical Import: core's e-invoice hook must not run on history; due dates as issued
 	"Sales Invoice": "erpnext_italy.historical.HistoricalInvoice",
+	"Purchase Invoice": "erpnext_italy.historical.HistoricalDueDate",
 }
 
 # Sales Invoice "Generate E-Invoice" button: Italian companies get erpnext_italy.einvoice

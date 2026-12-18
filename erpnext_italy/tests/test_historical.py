@@ -22,6 +22,9 @@ class FakeController:
 	def on_submit(self):
 		self.seen_on_submit = self.is_opening
 
+	def validate_due_date(self):
+		self.template_seen = self.payment_terms_template
+
 
 class Invoice(historical.HistoricalInvoice, FakeController):
 	pass
@@ -87,3 +90,16 @@ class TestValidateRegional(UnitTestCase):
 
 		historical.validate_regional(Invoice(historical_import=0))
 		core_checks.assert_called_once()
+
+
+class TestDueDate(UnitTestCase):
+	def test_history_keeps_its_due_dates(self):
+		invoice = Invoice(historical_import=1, payment_terms_template="30 days")
+		invoice.validate_due_date()
+		self.assertIsNone(invoice.template_seen)  # core checks only against the posting date
+		self.assertEqual(invoice.payment_terms_template, "30 days")
+
+	def test_regular_invoice_checked_against_template(self):
+		invoice = Invoice(historical_import=0, payment_terms_template="30 days")
+		invoice.validate_due_date()
+		self.assertEqual(invoice.template_seen, "30 days")
