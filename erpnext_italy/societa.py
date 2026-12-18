@@ -5,7 +5,9 @@
 - not in the forfettario (only natural persons, checked in forfettario.py);
 - REA data (office, number, share capital, sole member, liquidation state) must be
   on invoices and letters (art. 2250 c.c.) and goes in <IscrizioneREA> of the
-  e-invoice: warn while it is incomplete; the liquidation state defaults to LN.
+  e-invoice: warn while it is incomplete; the liquidation state defaults to LN;
+- sole member (Socio unico) only exists for a società di capitali: warn when another
+  legal form has it, because it would print on documents and go in <SocioUnico>.
 """
 
 import frappe
@@ -38,7 +40,22 @@ def capital_error(legal_form: str | None, capital: float) -> str | None:
 	return None
 
 
+def sole_member_warning(legal_form: str | None, no_of_members: str | None) -> str | None:
+	"""Why No. of Members should be cleared for this legal form (None if fine)."""
+	if not legal_form or not no_of_members or is_capital_company(legal_form):
+		return None
+	return _(
+		"No of Members is set to {0}, but a {1} is not a società di capitali: Socio unico "
+		"applies only to SRL, SPA and the other capital companies. Clear the field, otherwise "
+		"it prints on documents and goes in the e-invoice."
+	).format(no_of_members, code(legal_form))
+
+
 def validate_company(doc, method=None):
+	warning = sole_member_warning(doc.get("legal_form"), doc.get("no_of_members"))
+	if warning:
+		frappe.msgprint(warning, indicator="orange", title=_("Socio unico"))
+
 	if not is_capital_company(doc.get("legal_form")):
 		return
 

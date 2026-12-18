@@ -302,6 +302,12 @@ msgstr "Compila {0}: una {1} deve indicare l'iscrizione al REA nelle fatture (ar
 msgid "REA Data"
 msgstr "Dati REA"
 
+msgid "No of Members is set to {0}, but a {1} is not a società di capitali: Socio unico applies only to SRL, SPA and the other capital companies. Clear the field, otherwise it prints on documents and goes in the e-invoice."
+msgstr "N. soci è impostato a {0}, ma una {1} non è una società di capitali: il socio unico riguarda solo SRL, SPA e le altre società di capitali. Svuota il campo, altrimenti viene stampato sui documenti e riportato nella fattura elettronica."
+
+msgid "Socio unico"
+msgstr "Socio unico"
+
 msgid "Set the Fiscal Regime on Company {0}."
 msgstr "Imposta il regime fiscale dell'azienda {0}."
 

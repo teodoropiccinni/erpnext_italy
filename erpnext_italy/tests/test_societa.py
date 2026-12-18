@@ -8,7 +8,7 @@ from frappe.tests import UnitTestCase
 
 from erpnext_italy.chart import build_tree, iter_accounts, load_chart
 from erpnext_italy.einvoice import render, summarize
-from erpnext_italy.societa import capital_error, is_capital_company
+from erpnext_italy.societa import capital_error, is_capital_company, sole_member_warning
 from erpnext_italy.tax_reports import due_date, f24_code, income_tax_rows, period_dates, vat_settlement_rows
 from erpnext_italy.tests.test_einvoice import sample
 from erpnext_italy.vat import natura_option, purchase_templates, sales_templates
@@ -95,6 +95,13 @@ class TestCapital(UnitTestCase):
 		self.assertIsNotNone(capital_error("SRL", 0.5))
 		self.assertIsNotNone(capital_error("SPA", 49999))
 		self.assertIsNone(capital_error("SPA", 50000))
+
+	def test_sole_member_only_for_capital_companies(self):
+		self.assertIsNotNone(sole_member_warning(DI, "SU-Socio Unico"))
+		self.assertIsNotNone(sole_member_warning("SNC-Società in nome collettivo", "SM-Più Soci"))
+		self.assertIsNone(sole_member_warning(SRL, "SU-Socio Unico"))
+		self.assertIsNone(sole_member_warning(DI, None))
+		self.assertIsNone(sole_member_warning(None, "SU-Socio Unico"))  # legal form not set yet
 
 
 class TestVatTemplates(UnitTestCase):
