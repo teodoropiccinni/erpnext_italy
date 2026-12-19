@@ -1,4 +1,4 @@
-"""When the invoices are read from a provider: every X hours, or every day at set times."""
+"""When the invoices are read from a provider: every X hours, every day at set times, or one day a week at set times."""
 
 import re
 from datetime import datetime, time, timedelta
@@ -8,6 +8,8 @@ from frappe import _
 from frappe.utils import cint, cstr
 
 MANUALLY, EVERY_HOURS, AT_TIMES = "Manually", "Every X Hours", "Every Day at Set Times"
+WEEKLY = "Every Week at Set Times"
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
 def parse_times(text) -> list[time]:
@@ -33,4 +35,14 @@ def next_read(settings, now: datetime) -> datetime | None:
 		times = parse_times(settings.read_times)
 		today = [datetime.combine(now.date(), t) for t in times]
 		return next((t for t in today if t > now), today[0] + timedelta(days=1))
+	if settings.read_schedule == WEEKLY:
+		times = parse_times(settings.read_times)
+		weekday = WEEKDAYS.index(settings.read_weekday or WEEKDAYS[0])
+		# today if a time is still ahead, else the same day next week (8 days cover both)
+		for offset in range(8):
+			day = now.date() + timedelta(days=offset)
+			if day.weekday() == weekday:
+				later = [datetime.combine(day, t) for t in times if datetime.combine(day, t) > now]
+				if later:
+					return later[0]
 	return None

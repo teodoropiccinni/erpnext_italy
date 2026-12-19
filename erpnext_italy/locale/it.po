@@ -671,6 +671,15 @@ msgstr "Manuale"
 msgid "Every X Hours"
 msgstr "Ogni X ore"
 
+msgid "Every Week at Set Times"
+msgstr "Ogni settimana a orari fissi"
+
+msgid "Day of the Week"
+msgstr "Giorno della settimana"
+
+msgid "Choose the Day of the Week."
+msgstr "Scegli il giorno della settimana."
+
 msgid "Every Day at Set Times"
 msgstr "Ogni giorno a orari fissi"
 

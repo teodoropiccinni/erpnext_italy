@@ -5,7 +5,7 @@ from frappe.utils import cint, now_datetime
 
 from erpnext_italy.einvoice import is_italian
 from erpnext_italy.intermediari import IntermediariFatturaPA
-from erpnext_italy.intermediari.schedule import AT_TIMES, EVERY_HOURS, next_read, parse_times
+from erpnext_italy.intermediari.schedule import AT_TIMES, EVERY_HOURS, WEEKDAYS, WEEKLY, next_read, parse_times
 
 
 class IntermediarioFatturaPA(Document):
@@ -36,9 +36,11 @@ class IntermediarioFatturaPA(Document):
 	def validate_schedule(self):
 		if self.read_schedule == EVERY_HOURS and not 1 <= cint(self.read_every_hours) <= 24:
 			frappe.throw(_("Hours Between Reads must be from 1 to 24."))
-		if self.read_schedule == AT_TIMES:
+		if self.read_schedule == WEEKLY and self.read_weekday not in WEEKDAYS:
+			frappe.throw(_("Choose the Day of the Week."))
+		if self.read_schedule in (AT_TIMES, WEEKLY):
 			self.read_times = ", ".join(t.strftime("%H:%M") for t in parse_times(self.read_times))
-		fields = ("enabled", "read_schedule", "read_every_hours", "read_times")
+		fields = ("enabled", "read_schedule", "read_every_hours", "read_weekday", "read_times")
 		if self.is_new() or any(self.has_value_changed(f) for f in fields):
 			self.next_read = next_read(self, now_datetime())
 

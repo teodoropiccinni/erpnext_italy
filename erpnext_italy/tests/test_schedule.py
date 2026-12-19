@@ -5,7 +5,7 @@ from datetime import datetime
 import frappe
 from frappe.tests import UnitTestCase
 
-from erpnext_italy.intermediari.schedule import AT_TIMES, EVERY_HOURS, MANUALLY, next_read, parse_times
+from erpnext_italy.intermediari.schedule import AT_TIMES, EVERY_HOURS, MANUALLY, WEEKLY, next_read, parse_times
 
 
 def at(text):
@@ -33,3 +33,18 @@ class TestSchedule(UnitTestCase):
 			with self.subTest(values=values, now=now):
 				settings = frappe._dict(dict(enabled=1) | values)
 				self.assertEqual(next_read(settings, at(now)), expected)
+
+	def test_weekly(self):
+		"""Monday at 08:00 (2026-12-14 and 21 are Mondays)."""
+		monday = dict(enabled=1, read_schedule=WEEKLY, read_weekday="Monday", read_times="08:00")
+		for now, expected in (
+			("2026-12-14 07:00", "2026-12-14 08:00"),  # that day, still ahead
+			("2026-12-14 08:00", "2026-12-21 08:00"),  # just done: next week
+			("2026-12-19 10:00", "2026-12-21 08:00"),  # Saturday
+			("2026-12-31 20:00", "2027-01-04 08:00"),  # across the year
+		):
+			with self.subTest(now=now):
+				self.assertEqual(next_read(frappe._dict(monday), at(now)), at(expected))
+		two = frappe._dict(monday, read_weekday="Saturday", read_times="18:00, 9:00")
+		self.assertEqual(next_read(two, at("2026-12-19 10:00")), at("2026-12-19 18:00"))
+		self.assertEqual(next_read(two, at("2026-12-19 18:00")), at("2026-12-26 09:00"))

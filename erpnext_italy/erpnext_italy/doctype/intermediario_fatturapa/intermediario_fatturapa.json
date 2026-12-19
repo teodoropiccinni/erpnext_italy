@@ -23,6 +23,7 @@
   "sb_sync",
   "read_schedule",
   "read_every_hours",
+  "read_weekday",
   "read_times",
   "sync_from",
   "cb3",
@@ -145,7 +146,7 @@
    "fieldname": "read_schedule",
    "label": "Read from SDI",
    "fieldtype": "Select",
-   "options": "Manually\nEvery X Hours\nEvery Day at Set Times",
+   "options": "Manually\nEvery X Hours\nEvery Day at Set Times\nEvery Week at Set Times",
    "default": "Manually",
    "reqd": 1,
    "in_list_view": 1,
@@ -161,10 +162,18 @@
    "description": "From 1 to 24."
   },
   {
+   "fieldname": "read_weekday",
+   "fieldtype": "Select",
+   "label": "Day of the Week",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday",
+   "default": "Monday",
+   "depends_on": "eval:doc.read_schedule=='Every Week at Set Times'"
+  },
+  {
    "fieldname": "read_times",
    "label": "Times",
    "fieldtype": "Data",
-   "depends_on": "eval:doc.read_schedule=='Every Day at Set Times'",
+   "depends_on": "eval:in_list(['Every Day at Set Times','Every Week at Set Times'], doc.read_schedule)",
    "mandatory_depends_on": "eval:doc.read_schedule=='Every Day at Set Times'",
    "description": "24-hour format, separated by commas: 08:00, 13:30, 19:00"
   },
@@ -248,7 +257,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 22:00:00",
+ "modified": "2026-12-19 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "ERPNext Italy",
  "name": "Intermediario FatturaPA",
