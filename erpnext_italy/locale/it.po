@@ -677,6 +677,12 @@ msgstr "Ogni settimana a orari fissi"
 msgid "Day of the Week"
 msgstr "Giorno della settimana"
 
+msgid "Skip Saturday and Sunday"
+msgstr "Salta sabato e domenica"
+
+msgid "Reads only from Monday to Friday."
+msgstr "Legge solo dal lunedì al venerdì."
+
 msgid "Choose the Day of the Week."
 msgstr "Scegli il giorno della settimana."
 

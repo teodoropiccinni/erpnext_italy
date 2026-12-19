@@ -25,6 +25,7 @@
   "read_every_hours",
   "read_weekday",
   "read_times",
+  "read_skip_weekends",
   "sync_from",
   "cb3",
   "next_read",
@@ -178,6 +179,14 @@
    "description": "24-hour format, separated by commas: 08:00, 13:30, 19:00"
   },
   {
+   "fieldname": "read_skip_weekends",
+   "label": "Skip Saturday and Sunday",
+   "fieldtype": "Check",
+   "default": "0",
+   "depends_on": "eval:doc.read_schedule=='Every Day at Set Times'",
+   "description": "Reads only from Monday to Friday."
+  },
+  {
    "fieldname": "sync_from",
    "label": "Download Invoices From",
    "fieldtype": "Date",
@@ -257,7 +266,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 12:00:00.000000",
+ "modified": "2026-12-19 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "ERPNext Italy",
  "name": "Intermediario FatturaPA",

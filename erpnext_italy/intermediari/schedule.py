@@ -1,4 +1,4 @@
-"""When the invoices are read from a provider: every X hours, every day at set times, or one day a week at set times."""
+"""When the invoices are read from a provider: every X hours, every day at set times (weekends included or not), or one day a week at set times."""
 
 import re
 from datetime import datetime, time, timedelta
@@ -33,8 +33,14 @@ def next_read(settings, now: datetime) -> datetime | None:
 		return now + timedelta(hours=cint(settings.read_every_hours))
 	if settings.read_schedule == AT_TIMES:
 		times = parse_times(settings.read_times)
-		today = [datetime.combine(now.date(), t) for t in times]
-		return next((t for t in today if t > now), today[0] + timedelta(days=1))
+		# today if a time is still ahead, else the next day; Friday evening jumps to Monday
+		for offset in range(4):
+			day = now.date() + timedelta(days=offset)
+			if cint(settings.read_skip_weekends) and day.weekday() >= 5:
+				continue
+			later = [datetime.combine(day, t) for t in times if datetime.combine(day, t) > now]
+			if later:
+				return later[0]
 	if settings.read_schedule == WEEKLY:
 		times = parse_times(settings.read_times)
 		weekday = WEEKDAYS.index(settings.read_weekday or WEEKDAYS[0])

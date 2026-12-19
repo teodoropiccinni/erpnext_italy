@@ -40,7 +40,7 @@ class IntermediarioFatturaPA(Document):
 			frappe.throw(_("Choose the Day of the Week."))
 		if self.read_schedule in (AT_TIMES, WEEKLY):
 			self.read_times = ", ".join(t.strftime("%H:%M") for t in parse_times(self.read_times))
-		fields = ("enabled", "read_schedule", "read_every_hours", "read_weekday", "read_times")
+		fields = ("enabled", "read_schedule", "read_every_hours", "read_weekday", "read_times", "read_skip_weekends")
 		if self.is_new() or any(self.has_value_changed(f) for f in fields):
 			self.next_read = next_read(self, now_datetime())
 

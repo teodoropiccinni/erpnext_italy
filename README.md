@@ -62,7 +62,7 @@ use (sending, receiving; one sender per company), reading times, environment and
   ERPNext already has (supplier tax ID, number, date). *Create Purchase Invoice* makes a
   draft through Import Supplier Invoice; *Create Sales Invoice* does it for invoices sent
   with the provider's own panel (Aruba only).
-- *Read from SDI*, for each provider: by hand, every X hours, every day at set times, or one day a
+- *Read from SDI*, for each provider: by hand, every X hours, every day at set times (optionally Monday to Friday only), or one day a
   week at set times (site time zone). A read updates the status of the sent invoices and downloads the new ones, received and
   (Aruba) sent. A cron every 5 minutes starts the reads that are due.
 - *SDI Recipient Code* on Company: search by code or name in a list of about 100 intermediaries

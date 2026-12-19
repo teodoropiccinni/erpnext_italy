@@ -48,3 +48,18 @@ class TestSchedule(UnitTestCase):
 		two = frappe._dict(monday, read_weekday="Saturday", read_times="18:00, 9:00")
 		self.assertEqual(next_read(two, at("2026-12-19 10:00")), at("2026-12-19 18:00"))
 		self.assertEqual(next_read(two, at("2026-12-19 18:00")), at("2026-12-26 09:00"))
+
+	def test_skip_weekends(self):
+		"""Every day at 08:00 and 18:00, Monday to Friday (2026-12-18 is a Friday)."""
+		weekdays = frappe._dict(enabled=1, read_schedule=AT_TIMES, read_times="08:00, 18:00", read_skip_weekends=1)
+		for now, expected in (
+			("2026-12-17 20:00", "2026-12-18 08:00"),  # Thursday evening: Friday
+			("2026-12-18 10:00", "2026-12-18 18:00"),  # Friday, still ahead
+			("2026-12-18 18:00", "2026-12-21 08:00"),  # Friday evening: Monday
+			("2026-12-19 07:00", "2026-12-21 08:00"),  # Saturday
+			("2026-12-20 23:00", "2026-12-21 08:00"),  # Sunday
+		):
+			with self.subTest(now=now):
+				self.assertEqual(next_read(weekdays, at(now)), at(expected))
+		every_day = frappe._dict(weekdays, read_skip_weekends=0)
+		self.assertEqual(next_read(every_day, at("2026-12-18 18:00")), at("2026-12-19 08:00"))
